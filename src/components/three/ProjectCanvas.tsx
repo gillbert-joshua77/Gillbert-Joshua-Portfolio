@@ -5,40 +5,24 @@ import { useNormalizedMouse } from "@/hooks/useNormalizedMouse";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-const ClassroomSyncVizScene = lazy(() =>
-  import("./ClassroomSyncViz").then(m => ({ default: m.ClassroomSyncViz })),
-);
 const UniGuideVizScene = lazy(() =>
   import("./UniGuideViz").then(m => ({ default: m.UniGuideViz })),
 );
 
-export type ProjectVizType = "classroomsync" | "uniguide";
+export type ProjectVizType = "uniguide";
 
 interface ProjectCanvasProps {
-  type:   ProjectVizType;
   inView: boolean;
 }
 
 function VizScene({
-  type,
   inView,
   reducedMotion,
 }: {
-  type: ProjectVizType;
   inView: boolean;
   reducedMotion: boolean;
 }) {
   const mouseRef = useNormalizedMouse(!reducedMotion);
-
-  if (type === "classroomsync") {
-    return (
-      <ClassroomSyncVizScene
-        reducedMotion={reducedMotion}
-        inView={inView}
-        mouseRef={mouseRef}
-      />
-    );
-  }
 
   return (
     <UniGuideVizScene
@@ -49,7 +33,7 @@ function VizScene({
   );
 }
 
-export function ProjectCanvas({ type, inView }: ProjectCanvasProps) {
+export function ProjectCanvas({ inView }: ProjectCanvasProps) {
   const reducedMotion = usePrefersReducedMotion();
   const isDesktop     = useMediaQuery("(min-width: 768px) and (pointer: fine)");
 
@@ -66,11 +50,11 @@ export function ProjectCanvas({ type, inView }: ProjectCanvasProps) {
         powerPreference: "high-performance",
         stencil:         false,
       }}
-      frameloop={reducedMotion ? "demand" : "always"}
+      frameloop={reducedMotion || !inView ? "demand" : "always"}
       style={{ background: "transparent" }}
     >
       <Suspense fallback={null}>
-        <VizScene type={type} inView={inView} reducedMotion={reducedMotion} />
+        <VizScene inView={inView} reducedMotion={reducedMotion} />
       </Suspense>
     </Canvas>
   );

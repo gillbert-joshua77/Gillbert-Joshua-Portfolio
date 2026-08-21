@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import { POINTS_VERTEX, POINTS_FRAGMENT } from "./shaders/points";
+import { createPointsMaterial } from "./pointClouds";
 
 interface OrbitRingsProps {
   counts: [number, number];
@@ -59,22 +59,6 @@ function buildFilamentGeometry(count: number, radius: number, thickness: number)
   return geo;
 }
 
-function createFilamentMaterial(colorA: string, colorB: string, size: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    vertexShader:   POINTS_VERTEX,
-    fragmentShader: POINTS_FRAGMENT,
-    uniforms: {
-      uTime:   { value: 0 },
-      uSize:   { value: size },
-      uColorA: { value: new THREE.Color(colorA) },
-      uColorB: { value: new THREE.Color(colorB) },
-    },
-    transparent: true,
-    blending:    THREE.AdditiveBlending,
-    depthWrite:  false,
-  });
-}
-
 interface FilamentConfig {
   radius:    number;
   thickness: number;
@@ -116,7 +100,7 @@ export function OrbitRings({ counts, reducedMotion }: OrbitRingsProps) {
     () =>
       FILAMENT_CONFIGS.map((cfg, idx) => ({
         geometry: buildFilamentGeometry(counts[idx], cfg.radius, cfg.thickness),
-        material: createFilamentMaterial(cfg.colorA, cfg.colorB, cfg.size),
+        material: createPointsMaterial(cfg.colorA, cfg.colorB, cfg.size),
         config:   cfg,
       })),
     [counts],

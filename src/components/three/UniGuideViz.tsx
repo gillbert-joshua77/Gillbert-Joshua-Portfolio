@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -10,7 +10,7 @@ interface UniGuideVizProps {
   mouseRef: React.RefObject<{ x: number; y: number }>;
 }
 
-// ─── Shaders — completely different visual language from ClassroomSync ────────
+// ─── Shaders ─────────────────────────────────────────────────────────────
 const KNOWLEDGE_NODE_VERT = /* glsl */ `
 uniform float uTime;
 attribute float aSize;
@@ -58,20 +58,23 @@ void main() {
 
 const FLOW_VERT = /* glsl */ `
 uniform float uTime;
-attribute float aOffset;
+attribute vec3  aStart;
+attribute vec3  aEnd;
 attribute float aSpeed;
 attribute float aPhase;
 
 varying float vAlpha;
 
 void main() {
-  // Particle streams along connection paths
+  // Particles travel along their connection path
   float t   = mod(uTime * aSpeed + aPhase, 1.0);
   float fade = sin(t * 3.14159);
   vAlpha = fade * 0.65;
 
-  gl_PointSize = 2.5 * (0.6 + 0.4 * fade);
-  gl_Position  = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec3 pos = mix(aStart, aEnd, t);
+  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+  gl_PointSize = 2.5 * (280.0 / -mvPos.z) * (0.6 + 0.4 * fade);
+  gl_Position  = projectionMatrix * mvPos;
 }
 `;
 
@@ -143,61 +146,56 @@ const CONNECTIONS: [number, number][] = [
   [4,9],[5,10],[5,8],
 ];
 
-function buildConnectionGeometry(nodes: KNode[], connections: [number, number][]): {
-  geo: THREE.BufferGeometry;
-  alphas: Float32Array;
-} {
+function buildConnectionGeometry(nodes: KNode[], connections: [number, number][]): THREE.BufferGeometry {
   const pts:    number[] = [];
   const alphas: number[] = [];
 
   connections.forEach(([a, b]) => {
     const na = nodes[a]; const nb = nodes[b];
-    // 20 interpolated points per edge (smooth line)
     const segs = 20;
-    for (let s = 0; s <= segs; s++) {
-      const t = s / segs;
+    for (let s = 0; s < segs; s++) {
+      const t0 = s / segs;
+      const t1 = (s + 1) / segs;
       pts.push(
-        na.pos[0] + (nb.pos[0] - na.pos[0]) * t,
-        na.pos[1] + (nb.pos[1] - na.pos[1]) * t,
-        na.pos[2] + (nb.pos[2] - na.pos[2]) * t,
+        na.pos[0] + (nb.pos[0] - na.pos[0]) * t0,
+        na.pos[1] + (nb.pos[1] - na.pos[1]) * t0,
+        na.pos[2] + (nb.pos[2] - na.pos[2]) * t0,
       );
-      // Fade at endpoints
-      alphas.push(Math.sin(t * Math.PI) * 0.8 + 0.1);
+      alphas.push(Math.sin(t0 * Math.PI) * 0.8 + 0.1);
+      pts.push(
+        na.pos[0] + (nb.pos[0] - na.pos[0]) * t1,
+        na.pos[1] + (nb.pos[1] - na.pos[1]) * t1,
+        na.pos[2] + (nb.pos[2] - na.pos[2]) * t1,
+      );
+      alphas.push(Math.sin(t1 * Math.PI) * 0.8 + 0.1);
     }
   });
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   geo.setAttribute("aAlpha",   new THREE.Float32BufferAttribute(alphas, 1));
-
-  const alphaArr = new Float32Array(alphas);
-  return { geo, alphas: alphaArr };
+  return geo;
 }
 
 function buildFlowGeometry(nodes: KNode[], connections: [number, number][]): THREE.BufferGeometry {
-  // One flowing particle per connection edge
-  const pts:    number[] = [];
-  const offsets: number[] = [];
+  // One travelling particle per connection edge
+  const starts:  number[] = [];
+  const ends:    number[] = [];
   const speeds:  number[] = [];
   const phases:  number[] = [];
 
   connections.forEach(([a, b], ci) => {
     const na = nodes[a]; const nb = nodes[b];
-    // Midpoint — particle positioned at its interpolated path position
-    const t = 0.5;
-    pts.push(
-      na.pos[0] + (nb.pos[0] - na.pos[0]) * t,
-      na.pos[1] + (nb.pos[1] - na.pos[1]) * t,
-      na.pos[2] + (nb.pos[2] - na.pos[2]) * t,
-    );
-    offsets.push(Math.random());
+    starts.push(na.pos[0], na.pos[1], na.pos[2]);
+    ends.push(nb.pos[0], nb.pos[1], nb.pos[2]);
     speeds.push(0.25 + Math.random() * 0.35);
     phases.push(ci * 0.37);
   });
 
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  geo.setAttribute("aOffset",  new THREE.Float32BufferAttribute(offsets, 1));
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(starts, 3));
+  geo.setAttribute("aStart",   new THREE.Float32BufferAttribute(starts, 3));
+  geo.setAttribute("aEnd",     new THREE.Float32BufferAttribute(ends, 3));
   geo.setAttribute("aSpeed",   new THREE.Float32BufferAttribute(speeds, 1));
   geo.setAttribute("aPhase",   new THREE.Float32BufferAttribute(phases, 1));
   return geo;
@@ -230,7 +228,8 @@ function buildNodeGeometry(nodes: KNode[]): THREE.BufferGeometry {
 
 export function UniGuideViz({ reducedMotion, inView, mouseRef }: UniGuideVizProps) {
   const groupRef  = useRef<THREE.Group>(null);
-  const activeRef = useRef(0);
+  const activeRef = useRef(reducedMotion ? 1 : 0);
+  const invalidate = useThree((state) => state.invalidate);
 
   const { nodeMat, nodeGeo, connGeo, connMat, flowGeo, flowMat } = useMemo(() => {
     const nGeo = buildNodeGeometry(KNOWLEDGE_NODES);
@@ -244,8 +243,7 @@ export function UniGuideViz({ reducedMotion, inView, mouseRef }: UniGuideVizProp
       depthTest:   false,
     });
 
-    const { geo: cGeo } = buildConnectionGeometry(KNOWLEDGE_NODES, CONNECTIONS);
-    const cMat = new THREE.ShaderMaterial({
+    const cGeo = buildConnectionGeometry(KNOWLEDGE_NODES, CONNECTIONS);    const cMat = new THREE.ShaderMaterial({
       vertexShader:   CONNECTION_VERT,
       fragmentShader: CONNECTION_FRAG,
       uniforms: { uActive: { value: 0 } },
@@ -278,6 +276,14 @@ export function UniGuideViz({ reducedMotion, inView, mouseRef }: UniGuideVizProp
       flowGeo.dispose(); flowMat.dispose();
     };
   }, [nodeGeo, nodeMat, connGeo, connMat, flowGeo, flowMat]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      activeRef.current = inView ? 1 : 0;
+      connMat.uniforms.uActive.value = activeRef.current;
+    }
+    invalidate();
+  }, [inView, reducedMotion, connMat, invalidate]);
 
   useFrame((state, delta) => {
     const elapsed = state.clock.getElapsedTime();
