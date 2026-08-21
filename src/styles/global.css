@@ -49,6 +49,48 @@
       transform-origin: bottom;
     }
   }
+
+  /* ── Ambient CSS particle drift ─────────────────────────────────────────── */
+  @keyframes dust-float {
+    0% {
+      transform: translateY(0px) translateX(0px) scale(1);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-38px) translateX(12px) scale(1.06);
+      opacity: 0;
+    }
+  }
+
+  /* ── Section reveal — clip-path wipe from bottom ─────────────────────────── */
+  @keyframes section-reveal {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(0 0 0% 0);
+      opacity: 1;
+    }
+  }
+
+  /* ── Subtle ambient section glow pulse ───────────────────────────────────── */
+  @keyframes glow-breathe {
+    0%, 100% { opacity: 0.45; }
+    50%       { opacity: 0.75; }
+  }
+
+  /* ── Micro-interaction: tag shimmer on hover ─────────────────────────────── */
+  @keyframes shimmer {
+    from { background-position: 200% center; }
+    to   { background-position: -200% center; }
+  }
 }
 
 @layer base {
@@ -107,6 +149,57 @@
   display: inline-block;
 }
 
+/* ── Section depth transitions ──────────────────────────────────────────────── */
+/*
+  Applied via JS with IntersectionObserver in Reveal.tsx.
+  We define the animation here so it's available globally.
+*/
+.section-enter {
+  animation: section-reveal 0.9s var(--ease-expo) forwards;
+}
+
+/* ── Ambient section background glows ──────────────────────────────────────── */
+/*
+  Subtle radial glow behind each section — adds depth without distraction.
+  Placed as pseudo-elements via section-glow utility.
+*/
+@utility section-glow {
+  position: relative;
+
+  &::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 60% 40% at 50% 0%,
+      rgba(124, 58, 237, 0.04),
+      transparent 70%
+    );
+    animation: glow-breathe 6s ease-in-out infinite;
+    z-index: 0;
+  }
+}
+
+/* ── Depth parallax class ─────────────────────────────────────────────────── */
+@utility depth-layer {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ── Tech tag shimmer on group-hover ─────────────────────────────────────── */
+@utility tag-shimmer {
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(124, 58, 237, 0.15) 50%,
+    transparent 80%
+  );
+  background-size: 200% auto;
+  animation: shimmer 2.4s linear infinite;
+}
+
+/* ── Lenis smooth scroll ─────────────────────────────────────────────────── */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -124,6 +217,7 @@ html.lenis body {
   overflow: hidden;
 }
 
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -131,5 +225,12 @@ html.lenis body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Mobile: hide ambient dust ───────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .ambient-dust-particle {
+    display: none;
   }
 }

@@ -12,6 +12,7 @@ import { SplitText } from "@/components/ui/SplitText";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ScrollHint } from "@/components/ui/ScrollHint";
 import { LazyAICore } from "@/components/three/LazyAICore";
+import { AmbientDust } from "@/components/ui/AmbientDust";
 
 interface HeroProps {
   active: boolean;
@@ -60,6 +61,7 @@ export function Hero({ active }: HeroProps) {
       aria-label="Introduction"
     >
       <LazyAICore active={active} />
+      <AmbientDust />
 
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[45vh] bg-gradient-to-t from-void via-void/60 to-transparent"
