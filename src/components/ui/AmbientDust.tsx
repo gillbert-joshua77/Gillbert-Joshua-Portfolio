@@ -22,7 +22,6 @@ function seededRandom(seed: number): () => number {
 }
 
 const PARTICLE_COUNT_DESKTOP = 28;
-const PARTICLE_COUNT_MOBILE  = 0; // handled by media-query in CSS
 
 export function AmbientDust({ count = PARTICLE_COUNT_DESKTOP }: { count?: number }) {
   const reducedMotion = usePrefersReducedMotion();
@@ -56,6 +55,7 @@ export function AmbientDust({ count = PARTICLE_COUNT_DESKTOP }: { count?: number
       {particles.map(p => (
         <span
           key={p.id}
+          className="ambient-dust-particle"
           style={{
             position:        "absolute",
             left:            `${p.x}%`,
