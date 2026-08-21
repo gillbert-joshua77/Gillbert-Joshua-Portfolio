@@ -5,6 +5,7 @@ import { site } from "@/data/site";
 import { EASE_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useScrollProgress } from "@/hooks/useScrollProgress";
 
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -42,6 +43,8 @@ export function Journey() {
       <div ref={timelineRef} className="relative mt-20 sm:mt-28">
         {/* Vertical line */}
         <div className="absolute left-[7px] top-0 h-full w-px bg-hairline sm:left-1/2 sm:-translate-x-px" />
+        {/* Scroll-driven fill — isolated so only this node re-renders on scroll */}
+        <TimelineFill timelineRef={timelineRef} />
 
         <div className="space-y-16 sm:space-y-24">
           {site.journey.map((item, i) => {
@@ -124,6 +127,21 @@ interface TimelineItem {
   event: string;
   detail: string;
   type: string;
+}
+
+function TimelineFill({
+  timelineRef,
+}: {
+  timelineRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const fill = useScrollProgress(timelineRef);
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute left-[7px] top-0 h-full w-px origin-top bg-gradient-to-b from-accent to-accent-soft sm:left-1/2 sm:-translate-x-px"
+      style={{ transform: `scaleY(${fill})` }}
+    />
+  );
 }
 
 function TimelineContent({ item }: { item: TimelineItem }) {

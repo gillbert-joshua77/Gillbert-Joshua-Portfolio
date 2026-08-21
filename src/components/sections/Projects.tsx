@@ -15,20 +15,18 @@ const ProjectCanvas = lazy(() =>
   import("@/components/three/ProjectCanvas").then(m => ({ default: m.ProjectCanvas })),
 );
 
-type VizType = "classroomsync" | "uniguide" | null;
+type VizType = true | null;
 
-// Map project id -> viz type
+// Map project id -> whether it has a 3D viz
 const VIZ_MAP: Record<string, VizType> = {
-  "01": "classroomsync",
-  "02": "uniguide",
-  "03": null,
+  "01": true,
+  "02": null,
 };
 
 // Gradient fallbacks for each project (mobile / no-viz)
 const GRADIENT_MAP: Record<string, string> = {
-  "01": "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(109,40,217,0.12), rgba(79,70,229,0.06), transparent 80%)",
-  "02": "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(124,58,237,0.10), rgba(167,139,250,0.05), transparent 80%)",
-  "03": "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(99,102,241,0.08), transparent 80%)",
+  "01": "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(124,58,237,0.10), rgba(167,139,250,0.05), transparent 80%)",
+  "02": "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(99,102,241,0.08), transparent 80%)",
 };
 
 interface ProjectRowProps {
@@ -76,9 +74,16 @@ function ProjectRow({ project, index, inView, reducedMotion, isDesktop }: Projec
             </span>
           </div>
 
-          <h3 className="mt-4 font-display text-[clamp(2rem,5.5vw,5rem)] font-semibold leading-[0.95] tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-accent">
-            {project.title}
-          </h3>
+          <div className="mt-4 flex items-center gap-3">
+            <h3 className="font-display text-[clamp(2rem,5.5vw,5rem)] font-semibold leading-[0.95] tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-accent">
+              {project.title}
+            </h3>
+            {'badge' in project && project.badge && (
+              <span className="mb-1 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.15em] text-accent">
+                {(project as { badge: string }).badge}
+              </span>
+            )}
+          </div>
 
           <p className="mt-5 max-w-xl font-sans text-base leading-relaxed text-mist sm:text-lg">
             {project.description}
@@ -100,6 +105,7 @@ function ProjectRow({ project, index, inView, reducedMotion, isDesktop }: Projec
         {vizType && (
           <div
             ref={vizInViewRef}
+            aria-hidden="true"
             className={cn(
               "relative hidden h-52 w-full shrink-0 overflow-hidden lg:block lg:h-64 lg:w-72 xl:h-72 xl:w-96",
               "rounded-sm border border-hairline transition-all duration-700",
@@ -109,7 +115,7 @@ function ProjectRow({ project, index, inView, reducedMotion, isDesktop }: Projec
           >
             <Suspense fallback={null}>
               {isDesktop && (
-                <ProjectCanvas type={vizType} inView={vizInView} />
+                <ProjectCanvas inView={vizInView} />
               )}
             </Suspense>
 
