@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #050505;
+  --color-panel: #0b0b0e;
+  --color-ink: #f5f5f5;
+  --color-mist: #858585;
+  --color-accent: #7c3aed;
+  --color-accent-soft: #a78bfa;
+  --color-hairline: rgba(245, 245, 245, 0.08);
+
+  --font-display: "Clash Display", "Satoshi", system-ui, sans-serif;
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  --animate-scroll-line: scroll-line 2.2s var(--ease-expo) infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.55);
+    }
+    50% {
+      opacity: 0.75;
+      box-shadow: 0 0 0 6px rgba(124, 58, 237, 0);
+    }
+  }
+
+  @keyframes scroll-line {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    45% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    55% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-void);
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 245, 245, 0.18) transparent;
+  }
+
+  body {
+    @apply bg-void font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(124, 58, 237, 0.4);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(245, 245, 245, 0.18);
+    border-radius: 999px;
+  }
+
+  html.cursor-active,
+  html.cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@utility text-stroke-ink {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 245, 245, 0.85);
+}
+
+@utility text-stroke-faint {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 245, 245, 0.28);
+}
+
+@utility mask-reveal {
+  overflow: hidden;
+  display: inline-block;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
