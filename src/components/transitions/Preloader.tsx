@@ -10,10 +10,10 @@ interface PreloaderProps {
 }
 
 const STATUS_MESSAGES = [
-  "Initializing interface",
-  "Compiling shaders",
-  "Charging the core",
+  "Preparing portfolio",
+  "Setting type",
   "Calibrating motion",
+  "Polishing surfaces",
   "Ready",
 ] as const;
 
@@ -58,7 +58,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] flex flex-col justify-between overflow-hidden bg-void px-6 py-6 sm:px-10 sm:py-8 lg:px-16"
+      className="fixed inset-0 z-[80] flex flex-col justify-between overflow-hidden bg-paper px-6 py-6 sm:px-10 sm:py-8 lg:px-16"
       initial={{ clipPath: "inset(0 0 0% 0)" }}
       exit={{ clipPath: "inset(0 0 100% 0)", transition: { duration: 0.9, ease: EASE_EXPO } }}
       aria-hidden="true"
@@ -67,7 +67,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 55% 45% at 50% 60%, rgba(124,58,237,0.08), transparent 70%)",
+            "radial-gradient(ellipse 55% 45% at 50% 60%, rgba(124,58,237,0.05), transparent 70%)",
         }}
       />
 

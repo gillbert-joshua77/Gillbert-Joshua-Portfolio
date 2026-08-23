@@ -84,14 +84,16 @@ export function Cursor() {
 
   if (!enabled) return null;
 
+  const projectMode = mode === "explore" || mode === "view";
+
   // Ring size per mode
   const ringScale = pressed ? 0.72
-    : mode === "explore" || mode === "view" ? 2.6
-    : mode === "hover"                      ? 1.72
+    : projectMode ? 2.7
+    : mode === "hover" ? 1.65
     : 1;
 
   // Ring shape: pill for project modes, circle otherwise
-  const ringBorderRadius = mode === "explore" || mode === "view" ? "6px" : "50%";
+  const ringBorderRadius = projectMode ? "6px" : "50%";
 
   const label = mode === "explore" ? "EXPLORE" : mode === "view" ? "VIEW" : "";
 
@@ -100,23 +102,26 @@ export function Cursor() {
       {/* Inner dot — moves instantly */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[92] size-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink mix-blend-difference"
+        className={`pointer-events-none fixed left-0 top-0 z-[92] size-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 ${
+          projectMode ? "bg-paper" : "bg-ink"
+        }`}
         style={{ x: dotX, y: dotY }}
-        animate={{ opacity: visible ? 1 : 0, scale: pressed ? 0.55 : 1 }}
+        animate={{ opacity: visible && !projectMode ? 1 : 0, scale: pressed ? 0.55 : 1 }}
         transition={SPRING_SNAP}
       />
 
       {/* Ring — springy lag */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[91] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border mix-blend-difference"
+        className={`pointer-events-none fixed left-0 top-0 z-[91] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border transition-colors duration-300 ${
+          projectMode ? "border-ink bg-ink" : "border-ink/25"
+        }`}
         style={{
           x:            springRingX,
           y:            springRingY,
           width:        36,
-          height:       mode === "explore" || mode === "view" ? 28 : 36,
+          height:       projectMode ? 28 : 36,
           borderRadius: ringBorderRadius,
-          borderColor:  "rgba(245,245,245,0.5)",
         }}
         animate={{
           opacity: visible ? 1 : 0,
@@ -124,10 +129,10 @@ export function Cursor() {
         }}
         transition={SPRING_SNAP}
       >
-        {/* Label inside the expanded ring */}
+        {/* Label inside the expanded pill */}
         <motion.span
           style={{ opacity: labelOpacity }}
-          className="whitespace-nowrap font-mono text-[6px] uppercase tracking-[0.22em] text-ink"
+          className="whitespace-nowrap font-mono text-[7px] uppercase tracking-[0.24em] text-paper"
         >
           {label}
         </motion.span>

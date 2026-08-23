@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 
 export interface SmoothScrollApi {
   scrollTo: (target: string | number, offset?: number) => void;
+  scrollToTop: () => void;
   stop: () => void;
   start: () => void;
 }
@@ -14,6 +15,7 @@ export const SmoothScrollContext = createContext<SmoothScrollApi>({
     }
     document.getElementById(target)?.scrollIntoView();
   },
+  scrollToTop: () => window.scrollTo(0, 0),
   stop: () => {},
   start: () => {},
 });

@@ -23,6 +23,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
           }
           document.getElementById(target)?.scrollIntoView({ behavior: "auto" });
         },
+        scrollToTop: () => window.scrollTo(0, 0),
         stop: () => {},
         start: () => {},
       });
@@ -52,6 +53,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
         const el = document.getElementById(target);
         if (el) lenis.scrollTo(el, { offset });
       },
+      scrollToTop: () => lenis.scrollTo(0, { immediate: true }),
       stop: () => lenis.stop(),
       start: () => lenis.start(),
     });
@@ -72,6 +74,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
 const fallback: SmoothScrollApi = {
   scrollTo: () => {},
+  scrollToTop: () => {},
   stop: () => {},
   start: () => {},
 };
