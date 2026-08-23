@@ -5,11 +5,12 @@ import { useNormalizedMouse } from "@/hooks/useNormalizedMouse";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
+import { SceneErrorBoundary } from "./SceneErrorBoundary";
+import type { SceneQualityTier } from "./uniguide/config";
+
 const UniGuideVizScene = lazy(() =>
   import("./UniGuideViz").then(m => ({ default: m.UniGuideViz })),
 );
-
-export type ProjectVizType = "uniguide";
 
 interface ProjectCanvasProps {
   inView: boolean;
@@ -18,16 +19,21 @@ interface ProjectCanvasProps {
 function VizScene({
   inView,
   reducedMotion,
+  quality,
 }: {
   inView: boolean;
   reducedMotion: boolean;
+  quality: SceneQualityTier;
 }) {
-  const mouseRef = useNormalizedMouse(!reducedMotion);
+  const parallax = quality === "high" && !reducedMotion;
+  const mouseRef = useNormalizedMouse(parallax);
 
   return (
     <UniGuideVizScene
       reducedMotion={reducedMotion}
       inView={inView}
+      quality={quality}
+      parallax={parallax}
       mouseRef={mouseRef}
     />
   );
@@ -35,27 +41,30 @@ function VizScene({
 
 export function ProjectCanvas({ inView }: ProjectCanvasProps) {
   const reducedMotion = usePrefersReducedMotion();
-  const isDesktop     = useMediaQuery("(min-width: 768px) and (pointer: fine)");
-
-  // Don't render 3D on mobile — show nothing (parent will show gradient)
-  if (!isDesktop) return null;
+  // Full experience on fine-pointer desktops; simplified elsewhere.
+  const isFullExperience = useMediaQuery("(min-width: 1024px) and (pointer: fine)");
+  const quality: SceneQualityTier = isFullExperience ? "high" : "low";
 
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 5.5], fov: 46 }}
-      gl={{
-        antialias:       false,
-        alpha:           true,
-        powerPreference: "high-performance",
-        stencil:         false,
-      }}
-      frameloop={reducedMotion || !inView ? "demand" : "always"}
-      style={{ background: "transparent" }}
-    >
-      <Suspense fallback={null}>
-        <VizScene inView={inView} reducedMotion={reducedMotion} />
-      </Suspense>
-    </Canvas>
+    <SceneErrorBoundary>
+      <Canvas
+        dpr={isFullExperience ? [1, 1.5] : [1, 1.25]}
+        camera={{ position: [0, 0, isFullExperience ? 5.5 : 6.75], fov: 46 }}
+        gl={{
+          antialias:       false,
+          alpha:           true,
+          powerPreference: "high-performance",
+          stencil:         false,
+        }}
+        frameloop={reducedMotion || !inView ? "demand" : "always"}
+        style={{ background: "transparent" }}
+      >
+        <Suspense fallback={null}>
+          <SceneErrorBoundary>
+            <VizScene inView={inView} reducedMotion={reducedMotion} quality={quality} />
+          </SceneErrorBoundary>
+        </Suspense>
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }
