@@ -6,7 +6,6 @@ import { site } from "@/data/site";
 import { EASE_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -27,10 +26,9 @@ interface ProjectRowProps {
   index: number;
   inView: boolean;
   reducedMotion: boolean;
-  isDesktop: boolean;
 }
 
-function FeaturedProject({ project, index, inView, reducedMotion, isDesktop }: ProjectRowProps) {
+function FeaturedProject({ project, index, inView, reducedMotion }: ProjectRowProps) {
   const vizInViewRef = useRef<HTMLDivElement>(null);
   const vizInView = useInView(vizInViewRef, { once: false, margin: "-5%" });
   const hasViz = project.id === VIZ_PROJECT_ID;
@@ -92,12 +90,13 @@ function FeaturedProject({ project, index, inView, reducedMotion, isDesktop }: P
           </Reveal>
         </div>
 
-        {/* Large visual area — preserved UniGuide WebGL visualization */}
+        {/* Large visual area — interactive UniGuide AI knowledge graph */}
         <div className="lg:col-span-8">
           <motion.div
             ref={vizInViewRef}
+            role="img"
             data-cursor={hasViz ? "explore" : undefined}
-            aria-label={hasViz ? "Interactive UniGuide AI knowledge graph visualization" : undefined}
+            aria-label={hasViz ? "Interactive 3D knowledge graph of the UniGuide AI system, connecting students, colleges, courses, skills, careers and jobs" : undefined}
             className={cn(
               "relative aspect-[16/11] w-full overflow-hidden border border-hairline bg-surface sm:aspect-[16/9] lg:aspect-[16/9]",
               !hasViz && "hidden",
@@ -113,12 +112,12 @@ function FeaturedProject({ project, index, inView, reducedMotion, isDesktop }: P
             transition={{ duration: 1.3, ease: EASE_EXPO }}
           >
             <Suspense fallback={null}>
-              {isDesktop && hasViz && <ProjectCanvas inView={vizInView} />}
+              {hasViz && <ProjectCanvas inView={vizInView} />}
             </Suspense>
 
             {/* Frame labels */}
             <span className="pointer-events-none absolute bottom-4 left-4 font-mono text-[0.55rem] uppercase tracking-[0.28em] text-faded">
-              Knowledge graph — interactive
+              Knowledge graph · interactive
             </span>
             <span className="pointer-events-none absolute right-4 top-4 font-mono text-[0.55rem] uppercase tracking-[0.28em] text-faded">
               uni-guide-ai.vercel.app
@@ -209,7 +208,6 @@ function MagneticLink({ href, children }: { href: string; children: string }) {
 
 export function Projects() {
   const reducedMotion = usePrefersReducedMotion();
-  const isDesktop = useMediaQuery("(min-width: 1024px) and (pointer: fine)");
   const listRef = useRef<HTMLDivElement>(null);
   const inView = useInView(listRef, { once: true, margin: "-8%" });
 
@@ -238,7 +236,6 @@ export function Projects() {
             index={i}
             inView={inView}
             reducedMotion={reducedMotion}
-            isDesktop={isDesktop}
           />
         ))}
       </div>
