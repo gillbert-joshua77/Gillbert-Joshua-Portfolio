@@ -7,10 +7,14 @@ import { site, socials } from "@/data/site";
 import { EASE_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import type { NavItem } from "@/data/navigation";
+import type { RoutePath } from "@/hooks/useRoute";
 
 interface MenuOverlayProps {
   open: boolean;
   onClose: () => void;
+  currentPath: RoutePath;
+  onNavigate: (to: string) => void;
 }
 
 const listVariants = {
@@ -28,7 +32,7 @@ const itemVariants = {
   },
 };
 
-export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
+export function MenuOverlay({ open, onClose, currentPath, onNavigate }: MenuOverlayProps) {
   const { scrollTo } = useSmoothScroll();
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
@@ -48,9 +52,18 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
     };
   }, [open, onClose]);
 
-  const handleNavigate = (id: string): void => {
+  const handleItem = (item: NavItem): void => {
     onClose();
-    window.setTimeout(() => scrollTo(id, -72), 350);
+    if (item.kind === "route") {
+      onNavigate(item.id);
+      return;
+    }
+    if (currentPath !== "/") {
+      onNavigate("/");
+      window.setTimeout(() => scrollTo(item.id, -72), 460);
+      return;
+    }
+    window.setTimeout(() => scrollTo(item.id, -72), 350);
   };
 
   return (
@@ -61,17 +74,17 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-0 z-40 flex flex-col bg-void"
+          className="fixed inset-0 z-40 flex flex-col bg-paper"
           initial={{ clipPath: "inset(0 0 100% 0)" }}
           animate={{ clipPath: "inset(0 0 0% 0)" }}
           exit={{ clipPath: "inset(0 0 100% 0)" }}
           transition={{ duration: 0.8, ease: EASE_EXPO }}
         >
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[40vh] opacity-60"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[40vh] opacity-50"
             style={{
               background:
-                "radial-gradient(ellipse 60% 55% at 75% 0%, rgba(124,58,237,0.14), transparent 70%)",
+                "radial-gradient(ellipse 60% 55% at 75% 0%, rgba(124,58,237,0.08), transparent 70%)",
             }}
           />
 
@@ -85,16 +98,18 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
                   <motion.div variants={itemVariants}>
                     <a
                       ref={item.index === "01" ? firstLinkRef : undefined}
-                      href={`#${item.id}`}
+                      href={item.kind === "route" ? item.id : `#${item.id}`}
                       onClick={(event) => {
                         event.preventDefault();
-                        handleNavigate(item.id);
+                        handleItem(item);
                       }}
                       data-hover
+                      aria-current={item.kind === "route" && currentPath === item.id ? "page" : undefined}
                       className={cn(
                         "group flex items-baseline gap-4 py-1 sm:gap-6",
                         "font-display text-[clamp(2rem,7vw,4.5rem)] font-medium leading-[1.05] tracking-tight",
                         "text-mist transition-colors duration-300 hover:text-ink",
+                        item.kind === "route" && "text-ink",
                       )}
                     >
                       <span className="font-mono text-xs tracking-[0.3em] text-accent sm:text-sm">
@@ -102,7 +117,15 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
                       </span>
                       <span className="relative">
                         {item.label}
-                        <span className="absolute -right-8 top-1/2 hidden -translate-y-1/2 text-accent opacity-0 transition-all duration-300 group-hover:-right-10 group-hover:opacity-100 sm:block">
+                        <span
+                          className={cn(
+                            "absolute -right-8 top-1/2 hidden -translate-y-1/2 sm:block",
+                            "transition-all duration-300 group-hover:-right-10 group-hover:opacity-100",
+                            item.kind === "route"
+                              ? "text-accent opacity-100"
+                              : "text-accent opacity-0",
+                          )}
+                        >
                           <ArrowUpRight className="size-6" strokeWidth={1.5} />
                         </span>
                       </span>
@@ -120,7 +143,7 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
             exit={{ opacity: 0 }}
             transition={{ delay: 0.55, duration: 0.7, ease: EASE_EXPO }}
           >
-            <div className="flex gap-6">
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
               {socials.map((social) => (
                 <a
                   key={social.label}
