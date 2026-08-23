@@ -1,9 +1,8 @@
 import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import { site } from "@/data/site";
 import { EASE_EXPO } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -11,89 +10,63 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function Skills() {
   const reducedMotion = usePrefersReducedMotion();
-  const gridRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(gridRef, { once: true, margin: "-10%" });
-  const [hoveredGroup, setHoveredGroup] = useState<number | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const inView = useInView(listRef, { once: true, margin: "-10%" });
 
   return (
-    <section
-      id="skills"
-      className="relative px-6 py-32 sm:px-10 lg:px-16"
-    >
-      <SectionHeading index="03" title="Skills" label="Tech stack" />
+    <section id="skills" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="04" title="Skills" label="Tech stack" />
 
-      <div className="mt-20 sm:mt-28">
+      <div className="mt-24 sm:mt-32">
         <Reveal>
-          <h2 className="font-display text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-ink">
-            TOOLS I ACTUALLY
+          <h2 className="font-display text-[clamp(2.2rem,5.5vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ink">
+            THE STACK OF
             <br />
-            <span className="text-stroke-faint">SHIP WITH.</span>
+            <span className="text-stroke-faint">CHOICE.</span>
           </h2>
         </Reveal>
       </div>
 
-      {/* Skills grid */}
-      <div ref={gridRef} className="mt-16 sm:mt-24">
-        <div className="grid grid-cols-1 gap-px bg-hairline sm:grid-cols-2 lg:grid-cols-3">
-          {site.skills.map((group, gi) => (
-            <motion.div
-              key={group.group}
-              className={cn(
-                "group relative bg-void px-6 py-8 sm:px-8 sm:py-10",
-                "transition-colors duration-500",
-                hoveredGroup === gi ? "bg-panel" : "bg-void",
-              )}
-              onMouseEnter={() => setHoveredGroup(gi)}
-              onMouseLeave={() => setHoveredGroup(null)}
-              initial={reducedMotion ? {} : { opacity: 0, y: 24 }}
-              animate={
-                inView
-                  ? { opacity: 1, y: 0 }
-                  : reducedMotion
-                    ? {}
-                    : { opacity: 0, y: 24 }
-              }
-              transition={{ duration: 0.8, delay: gi * 0.08, ease: EASE_EXPO }}
-            >
-              {/* Group header */}
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-accent">
-                  0{gi + 1}
-                </span>
-                <h3 className="font-display text-sm font-medium uppercase tracking-[0.2em] text-ink">
-                  {group.group}
-                </h3>
-              </div>
+      {/* Editorial rows — numbered groups over hairlines */}
+      <ul ref={listRef} className="mt-20 border-t border-hairline sm:mt-28">
+        {site.skills.map((group, gi) => (
+          <motion.li
+            key={group.group}
+            className="group relative grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 gap-y-4 border-b border-hairline py-10 transition-colors duration-500 hover:bg-surface/80 sm:grid-cols-[5rem_14rem_1fr] sm:gap-x-8 sm:py-12"
+            initial={reducedMotion ? {} : { opacity: 0, y: 24 }}
+            animate={
+              inView
+                ? { opacity: 1, y: 0 }
+                : reducedMotion
+                  ? {}
+                  : { opacity: 0, y: 24 }
+            }
+            transition={{ duration: 0.8, delay: gi * 0.07, ease: EASE_EXPO }}
+          >
+            <span className="font-mono text-[0.68rem] tracking-[0.3em] text-accent">
+              0{gi + 1}
+            </span>
 
-              {/* Items */}
-              <div className="mt-5 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <span
-                    key={item}
-                    className={cn(
-                      "border border-hairline px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.15em] text-mist",
-                      "transition-all duration-300",
-                      hoveredGroup === gi
-                        ? "border-accent/30 text-ink"
-                        : "border-hairline text-mist",
-                    )}
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
+            <h3 className="font-display text-base font-semibold uppercase tracking-[0.18em] text-ink transition-transform duration-500 group-hover:translate-x-1 sm:text-lg">
+              {group.group}
+            </h3>
 
-              {/* Bottom accent */}
-              <span
-                className={cn(
-                  "absolute bottom-0 left-0 h-px w-full origin-left transition-transform duration-500",
-                  hoveredGroup === gi ? "scale-x-100 bg-accent" : "scale-x-0 bg-accent",
-                )}
-              />
-            </motion.div>
-          ))}
-        </div>
-      </div>
+            <ul className="col-span-2 flex flex-wrap gap-x-6 gap-y-3 sm:col-span-1 sm:justify-end">
+              {group.items.map((item) => (
+                <li
+                  key={item}
+                  className="group/item flex items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.18em] text-mist transition-colors duration-300 hover:text-ink"
+                >
+                  <span className="size-1 rounded-full bg-accent/40 transition-colors duration-300 group-hover/item:bg-accent" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <span className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
+          </motion.li>
+        ))}
+      </ul>
     </section>
   );
 }

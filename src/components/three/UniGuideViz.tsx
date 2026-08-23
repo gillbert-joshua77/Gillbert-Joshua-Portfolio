@@ -47,10 +47,10 @@ void main() {
   float d  = length(uv);
   if (d > 0.5) discard;
 
-  // Soft core glow + sharp centre point — feels like information nodes
+  // Solid core + fine ring — information nodes that read on a light ground
   float core = smoothstep(0.5, 0.0, d);
-  float ring = smoothstep(0.18, 0.12, abs(d - 0.28)) * 0.4;
-  float alpha = (core * 0.85 + ring) * vAlpha;
+  float ring = smoothstep(0.18, 0.12, abs(d - 0.28)) * 0.5;
+  float alpha = (core * 0.92 + ring) * vAlpha;
 
   gl_FragColor = vec4(vColor, clamp(alpha, 0.0, 1.0));
 }
@@ -105,7 +105,7 @@ uniform float uActive;
 varying float vAlpha;
 
 void main() {
-  gl_FragColor = vec4(0.42, 0.24, 0.78, vAlpha * uActive * 0.55);
+  gl_FragColor = vec4(0.36, 0.18, 0.72, vAlpha * uActive * 0.45);
 }
 `;
 
@@ -118,23 +118,23 @@ interface KNode {
 }
 
 const KNOWLEDGE_NODES: KNode[] = [
-  // Central AI core
-  { pos: [0, 0, 0],      size: 22, color: [0.55, 0.22, 0.95], type: "central" },
+  // Central AI core — deep violets that hold contrast on paper white
+  { pos: [0, 0, 0],      size: 24, color: [0.42, 0.16, 0.86], type: "central" },
   // Major concept nodes
-  { pos: [-1.4, 0.8, 0.3],  size: 14, color: [0.45, 0.28, 0.85], type: "concept" },
-  { pos: [ 1.5, 0.6,-0.2],  size: 14, color: [0.38, 0.20, 0.80], type: "concept" },
-  { pos: [ 0.2,-1.6, 0.4],  size: 14, color: [0.50, 0.25, 0.88], type: "concept" },
-  { pos: [-0.5, 1.7,-0.3],  size: 12, color: [0.42, 0.22, 0.82], type: "concept" },
-  { pos: [ 1.2,-1.2,-0.4],  size: 12, color: [0.48, 0.26, 0.86], type: "concept" },
-  // Sub-nodes — smaller, dimmer
-  { pos: [-2.1, 0.4, 0.5],  size: 8,  color: [0.32, 0.16, 0.68], type: "sub" },
-  { pos: [-1.2,-0.9, 0.2],  size: 7,  color: [0.28, 0.14, 0.60], type: "sub" },
-  { pos: [ 2.2,-0.2,-0.3],  size: 8,  color: [0.30, 0.15, 0.65], type: "sub" },
-  { pos: [ 0.8, 1.8, 0.5],  size: 7,  color: [0.26, 0.13, 0.58], type: "sub" },
-  { pos: [-0.9,-2.0,-0.2],  size: 8,  color: [0.34, 0.17, 0.70], type: "sub" },
-  { pos: [ 1.8, 1.3, 0.3],  size: 7,  color: [0.28, 0.14, 0.62], type: "sub" },
-  { pos: [-1.6,-1.4, 0.1],  size: 6,  color: [0.24, 0.12, 0.55], type: "sub" },
-  { pos: [ 0.5,-2.2, 0.6],  size: 6,  color: [0.26, 0.13, 0.58], type: "sub" },
+  { pos: [-1.4, 0.8, 0.3],  size: 15, color: [0.34, 0.18, 0.76], type: "concept" },
+  { pos: [ 1.5, 0.6,-0.2],  size: 15, color: [0.30, 0.15, 0.70], type: "concept" },
+  { pos: [ 0.2,-1.6, 0.4],  size: 15, color: [0.38, 0.19, 0.80], type: "concept" },
+  { pos: [-0.5, 1.7,-0.3],  size: 13, color: [0.32, 0.17, 0.74], type: "concept" },
+  { pos: [ 1.2,-1.2,-0.4],  size: 13, color: [0.36, 0.20, 0.78], type: "concept" },
+  // Sub-nodes — smaller, lighter
+  { pos: [-2.1, 0.4, 0.5],  size: 9,  color: [0.26, 0.14, 0.62], type: "sub" },
+  { pos: [-1.2,-0.9, 0.2],  size: 8,  color: [0.23, 0.12, 0.55], type: "sub" },
+  { pos: [ 2.2,-0.2,-0.3],  size: 9,  color: [0.25, 0.13, 0.59], type: "sub" },
+  { pos: [ 0.8, 1.8, 0.5],  size: 8,  color: [0.21, 0.11, 0.52], type: "sub" },
+  { pos: [-0.9,-2.0,-0.2],  size: 9,  color: [0.27, 0.14, 0.64], type: "sub" },
+  { pos: [ 1.8, 1.3, 0.3],  size: 8,  color: [0.23, 0.12, 0.56], type: "sub" },
+  { pos: [-1.6,-1.4, 0.1],  size: 7,  color: [0.20, 0.10, 0.49], type: "sub" },
+  { pos: [ 0.5,-2.2, 0.6],  size: 7,  color: [0.22, 0.11, 0.52], type: "sub" },
 ];
 
 // Connections between nodes
@@ -238,7 +238,7 @@ export function UniGuideViz({ reducedMotion, inView, mouseRef }: UniGuideVizProp
       fragmentShader: KNOWLEDGE_NODE_FRAG,
       uniforms: { uTime: { value: 0 } },
       transparent: true,
-      blending:    THREE.AdditiveBlending,
+      blending:    THREE.NormalBlending,
       depthWrite:  false,
       depthTest:   false,
     });
@@ -248,7 +248,7 @@ export function UniGuideViz({ reducedMotion, inView, mouseRef }: UniGuideVizProp
       fragmentShader: CONNECTION_FRAG,
       uniforms: { uActive: { value: 0 } },
       transparent: true,
-      blending:    THREE.AdditiveBlending,
+      blending:    THREE.NormalBlending,
       depthWrite:  false,
     });
 
@@ -258,10 +258,10 @@ export function UniGuideViz({ reducedMotion, inView, mouseRef }: UniGuideVizProp
       fragmentShader: FLOW_FRAG,
       uniforms: {
         uTime:  { value: 0 },
-        uColor: { value: new THREE.Color("#c4b5fd") },
+        uColor: { value: new THREE.Color("#7c3aed") },
       },
       transparent: true,
-      blending:    THREE.AdditiveBlending,
+      blending:    THREE.NormalBlending,
       depthWrite:  false,
       depthTest:   false,
     });

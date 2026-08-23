@@ -8,3 +8,9 @@ export interface CoreGroupProps {
   reducedMotion: boolean;
   quality: SceneQuality;
 }
+
+export interface CoreObjectProps {
+  quality: SceneQuality;
+  reducedMotion: boolean;
+  mouseRef: React.RefObject<{ x: number; y: number }>;
+}

@@ -2,206 +2,218 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import {
-  CORE_VERTEX,
-  CORE_FRAGMENT,
-  AURA_VERTEX,
-  AURA_FRAGMENT,
-  WIRE_VERTEX,
-  WIRE_FRAGMENT,
-} from "./shaders/core";
+import type { CoreObjectProps } from "./types";
 
-interface CoreObjectProps {
-  detail: number;
-  amp: number;
-  reducedMotion: boolean;
-  mouseRef: React.RefObject<{ x: number; y: number }>;
-}
-
-// Procedural glow billboard — soft, non-glowing-orb quality
-function createGlowTexture(): THREE.CanvasTexture {
-  const size = 512;
+// ─── Soft fake shadow sprite (used on low quality) ──────────────────────────
+function createSoftShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    // Multi-stop gradient: violet core, indigo mid, transparent edge
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0.0, "rgba(148, 100, 255, 0.38)");
-    g.addColorStop(0.22, "rgba(100, 58, 210, 0.22)");
-    g.addColorStop(0.55, "rgba(60, 20, 140, 0.08)");
-    g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    g.addColorStop(0.0, "rgba(48, 42, 66, 0.34)");
+    g.addColorStop(0.5, "rgba(48, 42, 66, 0.12)");
+    g.addColorStop(1.0, "rgba(48, 42, 66, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
   }
   return new THREE.CanvasTexture(canvas);
 }
 
-// Torus-knot-like geometry — abstract, non-sphere, non-crypto
-function buildCoreGeometry(detail: number): THREE.BufferGeometry {
-  // Use a TorusKnot base and subdivide — feels sculpted, not generic
-  // p=2, q=3 gives a trefoil-ish knot — elegant and abstract
-  return new THREE.TorusKnotGeometry(1.0, 0.38, Math.max(detail * 5, 80), Math.max(detail, 10), 2, 3);
+// ─── Translucent ceramic outer shell ────────────────────────────────────────
+// Abstract trefoil knot — sculptural, not a sphere, not a robot.
+function buildShellGeometry(segments: [number, number]): THREE.BufferGeometry {
+  return new THREE.TorusKnotGeometry(1.02, 0.36, segments[0], segments[1], 2, 3);
 }
 
-// Secondary geometry: subdivided octahedron for the wire shell
-function buildWireGeometry(detail: number): THREE.BufferGeometry {
-  return new THREE.OctahedronGeometry(1.52, Math.max(Math.floor(detail / 4), 2));
-}
+export function CoreObject({ quality, reducedMotion, mouseRef }: CoreObjectProps) {
+  const high = quality === "high";
 
-export function CoreObject({ detail, amp, reducedMotion, mouseRef }: CoreObjectProps) {
-  const coreRef   = useRef<THREE.Mesh>(null);
-  const auraRef   = useRef<THREE.Mesh>(null);
-  const wireRef   = useRef<THREE.Mesh>(null);
-  const haloRef   = useRef<THREE.Mesh>(null);
+  const shellRef = useRef<THREE.Mesh>(null);
+  const cageRef  = useRef<THREE.Mesh>(null);
+  const innerRef = useRef<THREE.Mesh>(null);
+  const ringARef = useRef<THREE.Group>(null);
+  const ringBRef = useRef<THREE.Group>(null);
+  const satRef   = useRef<THREE.Mesh>(null);
 
-  const coreGeo  = useMemo(() => buildCoreGeometry(detail), [detail]);
-  const wireGeo  = useMemo(() => buildWireGeometry(detail), [detail]);
-  const glowTex  = useMemo(() => createGlowTexture(), []);
-
-  const coreMat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        vertexShader:   CORE_VERTEX,
-        fragmentShader: CORE_FRAGMENT,
-        uniforms: {
-          uTime:      { value: 0 },
-          uAmp:       { value: amp },
-          uFreq:      { value: 1.05 },
-          uMouse:     { value: new THREE.Vector2(0, 0) },
-          uBaseColor: { value: new THREE.Color("#08060f") },
-          uRimColor:  { value: new THREE.Color("#7c3aed") },
-          uHighColor: { value: new THREE.Color("#b8d0ff") },
-        },
-      }),
-    [amp],
+  const shellGeo = useMemo(
+    () => buildShellGeometry(high ? [240, 44] : [128, 24]),
+    [high],
   );
+  const cageGeo = useMemo(() => new THREE.IcosahedronGeometry(1.62, 1), []);
+  const innerGeo = useMemo(() => new THREE.OctahedronGeometry(0.6, 0), []);
 
-  const auraMat = useMemo(
+  const shellMat = useMemo(
     () =>
-      new THREE.ShaderMaterial({
-        vertexShader:   AURA_VERTEX,
-        fragmentShader: AURA_FRAGMENT,
-        uniforms: {
-          uTime:     { value: 0 },
-          uAmp:      { value: amp * 1.2 },
-          uFreq:     { value: 1.05 },
-          uColor:    { value: new THREE.Color("#6d28d9") },
-          uHighColor:{ value: new THREE.Color("#a5b4fc") },
-          uIntensity:{ value: 0.72 },
-        },
+      new THREE.MeshPhysicalMaterial({
+        color: "#FFFFFF",
+        roughness: 0.18,
+        metalness: 0.04,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.12,
+        transmission: 0.15,
+        ior: 1.42,
         transparent: true,
-        blending:    THREE.AdditiveBlending,
-        depthWrite:  false,
-        side:        THREE.BackSide,
+        opacity: high ? 0.96 : 0.92,
+        iridescence: 0.42,
+        iridescenceIOR: 1.32,
+        envMapIntensity: 1.4,
       }),
-    [amp],
+    [high],
   );
 
-  const wireMat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        vertexShader:   WIRE_VERTEX,
-        fragmentShader: WIRE_FRAGMENT,
-        uniforms: {
-          uTime:  { value: 0 },
-          uAmp:   { value: amp * 0.4 },
-          uColor: { value: new THREE.Color("#a78bfa") },
-        },
-        transparent: true,
-        blending:    THREE.AdditiveBlending,
-        depthWrite:  false,
-        wireframe:   true,
-      }),
-    [amp],
-  );
-
-  const haloMat = useMemo(
+  const cageMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        map:         glowTex,
+        color: "#7C3AED",
+        wireframe: true,
         transparent: true,
-        opacity:     0.42,
-        blending:    THREE.AdditiveBlending,
-        depthWrite:  false,
+        opacity: 0.18,
+        depthWrite: false,
       }),
-    [glowTex],
+    [],
+  );
+
+  const innerMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#7C3AED",
+        roughness: 0.25,
+        metalness: 0.1,
+        emissive: "#6D28D9",
+        emissiveIntensity: 0.5,
+      }),
+    [],
+  );
+
+  const ringAMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: "#0A0A0A",
+        transparent: true,
+        opacity: 0.48,
+      }),
+    [],
+  );
+
+  const ringBMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: "#0A0A0A",
+        transparent: true,
+        opacity: 0.22,
+      }),
+    [],
+  );
+
+  const satMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#7C3AED" }), []);
+
+  const shadowTex = useMemo(() => (high ? null : createSoftShadowTexture()), [high]);
+  const shadowMat = useMemo(
+    () =>
+      shadowTex
+        ? new THREE.MeshBasicMaterial({
+            map: shadowTex,
+            transparent: true,
+            depthWrite: false,
+          })
+        : null,
+    [shadowTex],
   );
 
   useEffect(() => {
     return () => {
-      coreGeo.dispose();
-      wireGeo.dispose();
-      coreMat.dispose();
-      auraMat.dispose();
-      wireMat.dispose();
-      haloMat.dispose();
-      glowTex.dispose();
+      shellGeo.dispose();
+      cageGeo.dispose();
+      innerGeo.dispose();
+      shellMat.dispose();
+      cageMat.dispose();
+      innerMat.dispose();
+      ringAMat.dispose();
+      ringBMat.dispose();
+      satMat.dispose();
+      shadowTex?.dispose();
+      shadowMat?.dispose();
     };
-  }, [coreGeo, wireGeo, coreMat, auraMat, wireMat, haloMat, glowTex]);
+  }, [
+    shellGeo, cageGeo, innerGeo, shellMat, cageMat, innerMat,
+    ringAMat, ringBMat, satMat, shadowTex, shadowMat,
+  ]);
 
   useFrame((state, delta) => {
     if (reducedMotion) return;
     const elapsed = state.clock.getElapsedTime();
 
-    // Update time uniforms
-    coreMat.uniforms.uTime.value = elapsed;
-    auraMat.uniforms.uTime.value = elapsed;
-    wireMat.uniforms.uTime.value = elapsed;
-
-    // Smooth mouse influence on shader
-    const mouse = mouseRef.current;
-    const mv2 = coreMat.uniforms.uMouse.value as THREE.Vector2;
-    mv2.x += (mouse.x - mv2.x) * delta * 3.5;
-    mv2.y += (mouse.y - mv2.y) * delta * 3.5;
-
-    // Core: slow autonomous rotation — knot topology means every angle looks different
-    const core = coreRef.current;
-    if (core) {
-      core.rotation.y += delta * 0.06;
-      core.rotation.x  = Math.sin(elapsed * 0.09) * 0.12 + mouse.y * 0.08;
-      core.rotation.z  = Math.cos(elapsed * 0.07) * 0.06 + mouse.x * 0.05;
+    // Shell: slow autonomous rotation + gentle bob
+    const shell = shellRef.current;
+    if (shell) {
+      shell.rotation.y += delta * 0.07;
+      shell.rotation.x = Math.sin(elapsed * 0.09) * 0.1 + mouseRef.current.y * 0.06;
+      shell.position.y = Math.sin(elapsed * 0.45) * 0.05;
     }
 
-    // Aura: slightly offset rotation for organic depth
-    const aura = auraRef.current;
-    if (aura) {
-      aura.rotation.y += delta * 0.045;
-      aura.rotation.x  = Math.sin(elapsed * 0.11) * 0.1;
+    // Cage: counter-rotates around the shell
+    const cage = cageRef.current;
+    if (cage) {
+      cage.rotation.y -= delta * 0.045;
+      cage.rotation.z += delta * 0.025;
     }
 
-    // Wire shell: counter-rotate slowly
-    const wire = wireRef.current;
-    if (wire) {
-      wire.rotation.y -= delta * 0.035;
-      wire.rotation.x  = Math.cos(elapsed * 0.08) * 0.07;
+    // Inner violet core: opposite spin
+    const inner = innerRef.current;
+    if (inner) {
+      inner.rotation.y -= delta * 0.16;
+      inner.rotation.x = Math.sin(elapsed * 0.22) * 0.3;
     }
 
-    // Billboard halo: always face camera + breathe
-    const halo = haloRef.current;
-    if (halo) {
-      halo.quaternion.copy(state.camera.quaternion);
-      const breathe = 1 + Math.sin(elapsed * 0.42) * 0.035;
-      halo.scale.setScalar(breathe);
+    // Thin orbit rings
+    const ringA = ringARef.current;
+    if (ringA) ringA.rotation.y += delta * 0.1;
+
+    const ringB = ringBRef.current;
+    if (ringB) ringB.rotation.y -= delta * 0.065;
+
+    // Satellite bead travelling the primary ring
+    const sat = satRef.current;
+    if (sat) {
+      const a = elapsed * 0.24 + 0.8;
+      sat.position.set(Math.cos(a) * 2.14, 0, Math.sin(a) * 2.14);
     }
   });
 
   return (
     <group>
-      {/* Soft glow billboard — furthest back */}
-      <mesh ref={haloRef} position={[0, 0, -0.8]} material={haloMat}>
-        <planeGeometry args={[6.5, 6.5]} />
-      </mesh>
+      {/* Violet internal geometry — visible through the translucent shell */}
+      <mesh ref={cageRef} geometry={cageGeo} material={cageMat} />
+      <mesh ref={innerRef} geometry={innerGeo} material={innerMat} />
 
-      {/* Wire octahedron shell — structural scaffold feel */}
-      <mesh ref={wireRef} geometry={wireGeo} material={wireMat} />
+      {/* Ceramic shell */}
+      <mesh ref={shellRef} geometry={shellGeo} material={shellMat} />
 
-      {/* Core torus-knot — the primary sculpted object */}
-      <mesh ref={coreRef} geometry={coreGeo} material={coreMat} />
+      {/* Thin orbit rings — hairline instrument feel */}
+      <group ref={ringARef} rotation={[Math.PI / 2.18, 0, 0.38]}>
+        <mesh material={ringAMat}>
+          <torusGeometry args={[2.14, 0.0085, 8, 200]} />
+        </mesh>
+        <mesh ref={satRef} material={satMat}>
+          <sphereGeometry args={[0.034, 16, 16]} />
+        </mesh>
+      </group>
 
-      {/* Aura: BackSide additive fresnel wrap */}
-      <mesh ref={auraRef} geometry={coreGeo} material={auraMat} scale={1.055} />
+      <group ref={ringBRef} rotation={[Math.PI / 1.72, 0.5, -0.22]}>
+        <mesh material={ringBMat}>
+          <torusGeometry args={[2.52, 0.006, 8, 220]} />
+        </mesh>
+      </group>
+
+      {/* Low-quality soft shadow sprite */}
+      {shadowMat && (
+        <mesh position={[0, -2.62, 0]} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat}>
+          <planeGeometry args={[5.4, 5.4]} />
+        </mesh>
+      )}
     </group>
   );
 }

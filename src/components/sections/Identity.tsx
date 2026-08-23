@@ -1,9 +1,8 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 
 import { site } from "@/data/site";
 import { EASE_EXPO } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -12,80 +11,94 @@ export function Identity() {
   const [active, setActive] = useState(0);
 
   return (
-    <section
-      id="identity"
-      className="relative px-6 py-32 sm:px-10 lg:px-16"
-    >
-      <SectionHeading index="—" title="Identity" label="Who I am" />
+    <section id="identity" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="03" title="Identity" label="Who I am" />
 
-      <div className="mt-20 sm:mt-28">
+      <div className="mt-24 sm:mt-32">
         <Reveal>
           <p className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-mist">
             I operate as
           </p>
         </Reveal>
 
-        {/* Large identity words */}
-        <div className="mt-12 space-y-2">
+        {/* Giant identity words — outlined at rest, filled on hover */}
+        <div className="mt-14 space-y-2 sm:space-y-4">
           {site.identities.map((identity, i) => (
-            <Reveal key={identity.word} delay={i * 0.1}>
+            <div key={identity.word} className="overflow-hidden">
               <button
                 type="button"
                 data-hover
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                className={cn(
-                  "group relative w-full text-left transition-colors duration-500",
-                  "font-display text-[clamp(3rem,10vw,9rem)] font-semibold leading-[1.05] tracking-[-0.02em]",
-                  active === i ? "text-ink" : "text-mist/30 hover:text-mist/50",
-                )}
+                onClick={() => setActive(i)}
+                aria-describedby={active === i ? `identity-desc-${i}` : undefined}
+                className="group relative block w-full text-left py-1"
               >
-                <span className="relative z-10">
-                  {active === i ? (
-                    <span className="text-ink">{identity.word}</span>
-                  ) : (
-                    <span className="text-stroke-faint">{identity.word}</span>
-                  )}
+                {/* Filled layer — slides up over the outline on hover/focus/active */}
+                <span
+                  className={
+                    active === i
+                      ? "block font-display text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink transition-colors duration-500"
+                      : "block font-display text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-stroke-faint transition-all duration-500 group-hover:text-ink group-hover:text-stroke-ink group-focus-visible:text-ink"
+                  }
+                >
+                  {identity.word}
                 </span>
-                {/* Active indicator */}
+
+                {/* Active accent line */}
                 <motion.span
-                  className="absolute -left-4 top-1/2 hidden h-px bg-accent sm:block"
+                  className="absolute -left-6 top-1/2 hidden h-px bg-accent sm:block"
                   initial={false}
                   animate={{
-                    width: active === i ? 24 : 0,
+                    width: active === i ? 28 : 0,
                     opacity: active === i ? 1 : 0,
                   }}
                   transition={{ duration: 0.5, ease: EASE_EXPO }}
                   style={{ translateY: "-50%" }}
                 />
+
+                {/* Row meta */}
+                <span className="absolute right-1 top-3 font-mono text-[0.65rem] tracking-[0.3em] text-faded">
+                  0{i + 1}
+                </span>
               </button>
-            </Reveal>
+            </div>
           ))}
         </div>
 
-        {/* Description panel */}
-        <div className="relative mt-12 h-[120px] overflow-hidden">
+        {/* Description panel — elegant editorial panel */}
+        <div className="relative mt-16 min-h-[100px] border border-hairline bg-surface/70 p-6 sm:p-8 backdrop-blur-sm sm:min-h-[96px]" aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.5, ease: EASE_EXPO }}
-              className="absolute inset-0"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: EASE_EXPO }}
+              className="flex items-start gap-4"
             >
-              <div className="flex items-start gap-4">
-                <span
-                  className="mt-2 size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: site.identities[active].accent }}
-                />
-                <p className="max-w-xl font-sans text-base leading-relaxed text-mist sm:text-lg">
+              <span className="mt-2.5 size-1.5 shrink-0 bg-accent" aria-hidden="true" />
+              <div className="space-y-1">
+                <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-accent">
+                  MANIFESTO — {site.identities[active].word}
+                </span>
+                <p
+                  id={`identity-desc-${active}`}
+                  className="max-w-2xl font-sans text-base leading-relaxed text-mist sm:text-lg"
+                >
                   {site.identities[active].description}
                 </p>
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
+      </div>
+
+      {/* Decorative divider */}
+      <div className="mt-32 flex items-center gap-4" aria-hidden="true">
+        <span className="h-px flex-1 bg-hairline" />
+        <span className="size-1 rounded-full bg-accent" />
+        <span className="h-px flex-1 bg-hairline" />
       </div>
     </section>
   );

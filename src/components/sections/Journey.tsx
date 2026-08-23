@@ -14,7 +14,7 @@ const typeColors: Record<string, string> = {
   education: "bg-accent",
   project: "bg-accent-soft",
   milestone: "bg-ink",
-  aspiration: "bg-mist",
+  aspiration: "bg-faded",
 };
 
 export function Journey() {
@@ -23,15 +23,12 @@ export function Journey() {
   const inView = useInView(timelineRef, { once: true, margin: "-10%" });
 
   return (
-    <section
-      id="journey"
-      className="relative px-6 py-32 sm:px-10 lg:px-16"
-    >
+    <section id="journey" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
       <SectionHeading index="06" title="Journey" label="Timeline" />
 
-      <div className="mt-20 sm:mt-28">
+      <div className="mt-24 sm:mt-32">
         <Reveal>
-          <h2 className="font-display text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-ink">
+          <h2 className="font-display text-[clamp(2.2rem,5.5vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ink">
             THE PATH
             <br />
             <span className="text-stroke-faint">AHEAD.</span>
@@ -40,13 +37,13 @@ export function Journey() {
       </div>
 
       {/* Timeline */}
-      <div ref={timelineRef} className="relative mt-20 sm:mt-28">
-        {/* Vertical line */}
+      <div ref={timelineRef} className="relative mt-24 sm:mt-36">
+        {/* Vertical hairline */}
         <div className="absolute left-[7px] top-0 h-full w-px bg-hairline sm:left-1/2 sm:-translate-x-px" />
         {/* Scroll-driven fill — isolated so only this node re-renders on scroll */}
         <TimelineFill timelineRef={timelineRef} />
 
-        <div className="space-y-16 sm:space-y-24">
+        <div className="space-y-24 sm:space-y-40">
           {site.journey.map((item, i) => {
             const isLeft = i % 2 === 0;
 
@@ -67,7 +64,7 @@ export function Journey() {
                 }
                 transition={{
                   duration: 1,
-                  delay: i * 0.15,
+                  delay: i * 0.12,
                   ease: EASE_EXPO,
                 }}
               >
@@ -75,7 +72,7 @@ export function Journey() {
                 <div
                   className={cn(
                     "hidden w-1/2 sm:block",
-                    isLeft ? "pr-12 text-right" : "order-2 pl-12 text-left",
+                    isLeft ? "pr-16 text-right" : "order-2 pl-16 text-left",
                   )}
                 >
                   {isLeft ? (
@@ -86,10 +83,10 @@ export function Journey() {
                 </div>
 
                 {/* Dot */}
-                <div className="relative z-10 shrink-0">
+                <div className="relative z-10 shrink-0 pt-[0.9rem]">
                   <span
                     className={cn(
-                      "block size-[15px] rounded-full border-2 border-void",
+                      "block size-[15px] rounded-full border-2 border-paper",
                       typeColors[item.type],
                     )}
                   />
@@ -99,7 +96,7 @@ export function Journey() {
                 <div
                   className={cn(
                     "hidden w-1/2 sm:block",
-                    isLeft ? "" : "order-1 pr-12 text-right",
+                    isLeft ? "" : "order-1 pr-16 text-right",
                   )}
                 >
                   {!isLeft ? (
@@ -146,14 +143,15 @@ function TimelineFill({
 
 function TimelineContent({ item }: { item: TimelineItem }) {
   return (
-    <div>
+    <div className="group">
       <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-accent">
-        {item.year}
-      </span>
-      <h3 className="mt-2 font-display text-[clamp(1.3rem,3vw,2rem)] font-medium tracking-tight text-ink">
         {item.event}
-      </h3>
-      <p className="mt-1 font-sans text-sm text-mist">
+      </span>
+      {/* Huge year numeral — the editorial anchor */}
+      <p className="mt-3 font-display text-[clamp(2.8rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-stroke-faint">
+        {item.year}
+      </p>
+      <p className="mt-4 max-w-sm font-sans text-sm leading-relaxed text-mist">
         {item.detail}
       </p>
     </div>

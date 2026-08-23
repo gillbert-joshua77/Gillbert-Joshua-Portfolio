@@ -1,183 +1,97 @@
 import { motion } from "framer-motion";
-import { Send } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 
 import { site, socials } from "@/data/site";
-import { cn } from "@/lib/utils";
+import { EASE_EXPO } from "@/lib/motion";
 
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 
-export function Contact() {
-  const [submitted, setSubmitted] = useState(false);
+const CONTACT_SOCIALS = ["Email", "LinkedIn", "GitHub"];
 
-  const handleSubmit = (e: React.FormEvent): void => {
-    e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
-  };
+export function Contact() {
+  const links = socials.filter((s) => CONTACT_SOCIALS.includes(s.label));
 
   return (
-    <section
-      id="contact"
-      className="relative px-6 py-32 sm:px-10 lg:px-16"
-    >
+    <section id="contact" className="relative px-6 pb-40 pt-44 sm:px-10 sm:pb-48 sm:pt-56 lg:px-16 lg:pb-56 lg:pt-64">
       <SectionHeading index="07" title="Contact" label="Get in touch" />
 
-      <div className="mt-20 sm:mt-28">
+      {/* Giant closing statement */}
+      <div className="mt-28 sm:mt-36">
         <Reveal>
-          <h2 className="font-display text-[clamp(2.5rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.02em] text-ink">
-            WHAT ARE
+          <h2 className="font-display text-[clamp(3.2rem,12vw,11rem)] font-semibold leading-[0.9] tracking-[-0.02em] text-ink">
+            LET&apos;S
             <br />
-            <span className="text-stroke-faint">WE BUILDING</span>
+            <span className="text-stroke-faint">BUILD</span>
             <br />
-            NEXT?
+            SOMETHING.
           </h2>
         </Reveal>
       </div>
 
-      <div className="mt-16 grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-24">
-        {/* Form */}
-        <Reveal delay={0.15}>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="name"
-                  className="mb-2 block font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist"
-                >
-                  Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  required
-                  className="w-full border-b border-hairline bg-transparent py-3 font-sans text-sm text-ink outline-none transition-colors focus:border-accent placeholder:text-mist/40"
-                  placeholder="Your name"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="email"
-                  className="mb-2 block font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist"
-                >
-                  Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  className="w-full border-b border-hairline bg-transparent py-3 font-sans text-sm text-ink outline-none transition-colors focus:border-accent placeholder:text-mist/40"
-                  placeholder="you@email.com"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="subject"
-                className="mb-2 block font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist"
-              >
-                Subject
-              </label>
-              <input
-                type="text"
-                id="subject"
-                name="subject"
-                required
-                className="w-full border-b border-hairline bg-transparent py-3 font-sans text-sm text-ink outline-none transition-colors focus:border-accent placeholder:text-mist/40"
-                placeholder="What's this about?"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="message"
-                className="mb-2 block font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist"
-              >
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                required
-                className="w-full resize-none border-b border-hairline bg-transparent py-3 font-sans text-sm text-ink outline-none transition-colors focus:border-accent placeholder:text-mist/40"
-                placeholder="Tell me about your project or idea..."
-              />
-            </div>
-
-            <motion.button
-              type="submit"
+      <div className="mt-28 grid grid-cols-1 gap-20 sm:mt-36 lg:grid-cols-12 lg:gap-16">
+        {/* Direct email */}
+        <div className="lg:col-span-7">
+          <Reveal delay={0.15}>
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-mist">
+              Start a conversation
+            </p>
+            <motion.a
+              href={`mailto:${site.email}`}
               data-hover
-              className={cn(
-                "group mt-4 flex items-center gap-3 border border-hairline px-8 py-4 font-mono text-xs uppercase tracking-[0.25em] text-ink",
-                "transition-all duration-500 hover:border-accent hover:bg-accent/10",
-              )}
-              whileTap={{ scale: 0.97 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ ease: EASE_EXPO }}
+              className="group mt-8 inline-flex flex-wrap items-center gap-4"
             >
-              {submitted ? (
-                <span>Message sent</span>
-              ) : (
-                <>
-                  <span>Send message</span>
-                  <Send className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" strokeWidth={1.5} />
-                </>
-              )}
-            </motion.button>
-          </form>
-        </Reveal>
-
-        {/* Info + Social */}
-        <Reveal delay={0.25}>
-          <div className="flex flex-col justify-between">
-            <div>
-              <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist">
-                Direct
-              </p>
-              <a
-                href={`mailto:${site.email}`}
-                data-hover
-                className="mt-3 inline-block font-sans text-lg text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
-              >
+              <span className="relative font-display text-[clamp(1.35rem,3.4vw,2.6rem)] font-medium tracking-tight text-ink">
                 {site.email}
-              </a>
+                <span className="absolute -bottom-2 left-0 h-px w-full origin-left scale-x-100 bg-accent transition-transform duration-500 group-hover:scale-x-0" />
+                <span className="absolute -bottom-2 left-0 h-px w-full origin-right scale-x-0 bg-accent transition-transform duration-500 delay-100 group-hover:scale-x-100" />
+              </span>
+              <ArrowUpRight
+                className="size-7 text-accent transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </motion.a>
 
-              <div className="mt-10">
-                <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist">
-                  Based in
-                </p>
-                <p className="mt-2 font-sans text-lg text-ink">
-                  {site.location.city}, {site.location.state}, {site.location.country}
-                </p>
-              </div>
-            </div>
-
-            {/* Social links */}
-            <div className="mt-12">
-              <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mist">
-                Connect
+            <div className="mt-16 flex items-center gap-3">
+              <span className="size-1.5 animate-pulse-dot rounded-full bg-accent" aria-hidden="true" />
+              <p className="font-mono text-[0.65rem] uppercase tracking-[0.28em] text-mist">
+                {site.availability} — {site.location.label}
               </p>
-              <div className="mt-4 flex flex-col gap-3">
-                {socials.map((social) => (
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Social links */}
+        <div className="lg:col-span-4 lg:col-start-9">
+          <Reveal delay={0.25}>
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-mist">
+              Elsewhere
+            </p>
+            <ul className="mt-6 border-t border-hairline">
+              {links.map((social) => (
+                <li key={social.label} className="border-b border-hairline">
                   <a
-                    key={social.label}
                     href={social.href}
                     target={social.href.startsWith("http") ? "_blank" : undefined}
                     rel="noreferrer noopener"
                     data-hover
-                    className="group flex items-center gap-3 font-mono text-sm uppercase tracking-[0.2em] text-mist transition-colors hover:text-ink"
+                    className="group flex items-center justify-between py-5 font-sans text-lg text-ink transition-colors duration-300 hover:text-accent"
                   >
-                    <span className="h-px w-6 bg-hairline transition-all duration-300 group-hover:w-10 group-hover:bg-accent" />
                     {social.label}
+                    <ArrowUpRight
+                      className="size-4 text-mist transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                   </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Reveal>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
