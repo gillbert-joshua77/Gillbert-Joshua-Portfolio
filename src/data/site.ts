@@ -61,27 +61,31 @@ export const site = {
   skills: [
     {
       group: "Programming",
-      items: ["Java", "Python", "C++"],
+      items: ["Java", "Python", "C", "C++", "PHP"],
     },
     {
-      group: "Web",
-      items: ["React", "TypeScript", "Next.js"],
+      group: "Frontend",
+      items: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Tailwind CSS", "Bootstrap", "Vite"],
     },
     {
       group: "Backend",
-      items: ["Django", "REST", "PostgreSQL"],
+      items: ["Node.js", "Express.js", "Django", "Django REST Framework", "REST APIs", "JWT Authentication", "OAuth 2.0"],
     },
     {
-      group: "AI",
-      items: ["LLMs", "Gemini", "AI APIs"],
+      group: "Database",
+      items: ["MySQL", "SQLite"],
     },
     {
-      group: "Tools",
-      items: ["Git", "GitHub", "Docker"],
+      group: "AI / ML",
+      items: ["Machine Learning", "LLMs", "Gemini API", "AI APIs"],
     },
     {
-      group: "Creative",
-      items: ["Three.js", "GLSL", "Motion"],
+      group: "Tools & Platforms",
+      items: ["Git", "GitHub", "VS Code", "Postman", "Figma", "npm", "Vercel", "Linux", "Docker"],
+    },
+    {
+      group: "Computer Science",
+      items: ["DSA", "OOP", "DBMS", "Operating Systems", "Computer Networks", "Software Engineering"],
     },
   ] as const,
   projects: [
