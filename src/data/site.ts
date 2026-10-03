@@ -1,3 +1,5 @@
+import { heroPortrait } from "./media.ts";
+
 export const site = {
   firstName: "Gillbert",
   lastName: "Joshua M J",
@@ -29,7 +31,11 @@ export const site = {
     headline2: "TO GLOBAL.",
     bio: "Gillbert Joshua M J is an IMCA student at Parul University and a software developer focused on AI-powered products. He builds practical software that solves real problems — from an LLM-driven student guidance platform to interactive web experiences — one deliberate step at a time.",
     portrait: {
-      src: "/images/profile/gillbert-joshua.png",
+      src: heroPortrait.src,
+      srcset: heroPortrait.aboutSrcset,
+      sizes: heroPortrait.aboutSizes,
+      width: heroPortrait.width,
+      height: heroPortrait.height,
       alt: "Editorial portrait of Gillbert Joshua M J",
       caption: "GILLBERT JOSHUA M J — DINDIGUL, IN",
     },
@@ -89,28 +95,34 @@ export const site = {
     },
   ] as const,
   projects: [
-    {
-      id: "01",
-      title: "UNIGUIDE AI",
-      badge: "LIVE · MVP DEPLOYED",
-      description:
-        "Student guidance platform powered by LLMs — helping students navigate academic, college, and career decisions with retrieval-augmented AI guidance.",
-      tech: ["Python", "Django", "RAG", "LLM", "AI APIs"],
-      year: "2026",
-      links: [{ label: "VIEW PROJECT", href: "https://uni-guide-ai.vercel.app/" }],
-      featured: true,
-    },
-    {
-      id: "02",
-      title: "THIS PORTFOLIO",
-      badge: "LIVE",
-      description:
-        "A light-editorial 3D portfolio — custom GLSL materials, hand-tuned motion, and typography treated as the primary interface.",
-      tech: ["React", "TypeScript", "Three.js", "GSAP", "Tailwind CSS"],
-      year: "2025",
-      links: [],
-      featured: false,
-    },
+  {
+    id: "01",
+    title: "UNIGUIDE AI",
+    badge: "LIVE · MVP DEPLOYED",
+    description:
+      "AI-powered student guidance platform built with Python, Django, and RAG. Helps students navigate academic, college, and career decisions with LLM-driven responses based on curated guidance.",
+    tech: ["Python", "Django", "RAG", "LLM", "AI APIs"],
+    year: "2026",
+    links: [
+      { label: "View UniGuide AI", href: "https://uni-guide-ai.vercel.app/" },
+      { label: "GitHub", href: "https://github.com/gillbert-joshua77/UniGuide-AI" },
+    ],
+    featured: true,
+  },
+  {
+    id: "02",
+    title: "THIS PORTFOLIO",
+    badge: "LIVE",
+    description:
+      "React + TypeScript portfolio with Three.js and GSAP — what it is: a digital showcase; problem solved: presenting work clearly with lightweight interaction; built: component-driven architecture with custom motion.",
+    tech: ["React", "TypeScript", "Three.js", "GSAP", "Tailwind CSS"],
+    year: "2025",
+    links: [
+      { label: "View Portfolio", href: "https://gillbert-joshua-portfolio.vercel.app/" },
+      { label: "GitHub", href: "https://github.com/gillbert-joshua77/Gillbert-Joshua-Portfolio" },
+    ],
+    featured: false,
+  },
   ] as const,
   journey: [
     { year: "2025", event: "START", detail: "IMCA — Parul University. First lines of Java.", type: "education" as const },

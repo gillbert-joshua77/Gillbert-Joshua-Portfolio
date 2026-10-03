@@ -3,6 +3,7 @@ import { ArrowDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { site } from "@/data/site";
+import { heroPortrait } from "@/data/media";
 import { EASE_EXPO } from "@/lib/motion";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -93,7 +94,11 @@ export function Hero({ active }: HeroProps) {
           transition={{ duration: 1.4, ease: EASE_EXPO }}
         >
           <img
-            src="/images/profile/gillbert-joshua.png"
+            src={heroPortrait.src}
+            srcSet={heroPortrait.srcset}
+            sizes={heroPortrait.sizes}
+            width={heroPortrait.width}
+            height={heroPortrait.height}
             alt=""
             className="h-full w-full object-cover object-[72%_center] lg:object-contain lg:object-right-bottom"
           />
@@ -158,12 +163,13 @@ export function Hero({ active }: HeroProps) {
           {/* Name with wide letter spacing */}
           <h1
             aria-label={`${site.firstName} ${site.lastName}`}
-            className="font-sans font-normal text-ink tracking-[0.36em] sm:tracking-[0.42em] leading-[1.35]"
+            className="font-sans font-normal text-ink tracking-[0.36em] sm:tracking-[0.42em] leading-[1.35] relative"
           >
-            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)]">
+            <span className="sr-only">{site.firstName} {site.lastName}</span>
+            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] not-sr-only" aria-hidden="true">
               <SplitText text="G I L L B E R T" active={active} delay={0.15} />
             </span>
-            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] mt-2 sm:mt-3">
+            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] mt-2 sm:mt-3 not-sr-only" aria-hidden="true">
               <SplitText text="J O S H U A   M   J" active={active} delay={0.35} />
             </span>
           </h1>

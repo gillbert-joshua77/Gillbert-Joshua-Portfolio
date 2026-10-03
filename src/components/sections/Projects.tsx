@@ -215,8 +215,8 @@ export function Projects() {
   const secondary = site.projects.filter((p) => !p.featured);
 
   return (
-    <section id="projects" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
-      <SectionHeading index="05" title="Projects" label="Selected work" />
+    <section id="projects" aria-labelledby="projects-heading" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="05" title="Projects" label="Selected work" id="projects-heading" />
 
       <div className="mt-24 sm:mt-32">
         <Reveal>

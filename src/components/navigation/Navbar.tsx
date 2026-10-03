@@ -83,31 +83,37 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
         transition={{ duration: 0.7, ease: EASE_EXPO }}
       >
         <div className="flex items-center justify-between px-6 py-4 sm:px-10 lg:px-16">
-          <button
-            type="button"
-            onClick={handleLogo}
+          <a
+            href={currentPath === "/" ? "#home" : "/"}
             data-hover
-            aria-label="Back to top"
+            aria-label="Back to home"
             className="group flex items-center gap-2"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLogo();
+            }}
           >
             <span className="font-display text-lg font-semibold tracking-tight text-ink">
               {site.monogram}
               <span className="text-accent">.</span>
             </span>
-          </button>
+          </a>
 
           <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
             {navbarLinks.map((item) => (
-              <button
+              <a
                 key={item.id}
-                type="button"
+                href={currentPath === "/" ? `#${item.id}` : `/#${item.id}`}
                 data-hover
-                onClick={() => goSection(item.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goSection(item.id);
+                }}
                 className="group relative font-mono text-[0.65rem] uppercase tracking-[0.28em] text-mist transition-colors duration-300 hover:text-ink"
               >
                 {item.label}
                 <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
-              </button>
+              </a>
             ))}
           </nav>
 

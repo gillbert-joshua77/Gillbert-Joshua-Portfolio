@@ -11,8 +11,8 @@ export function Identity() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="identity" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
-      <SectionHeading index="03" title="Identity" label="Who I am" />
+    <section id="identity" aria-labelledby="identity-heading" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="03" title="Identity" label="Who I am" id="identity-heading" />
 
       <div className="mt-24 sm:mt-32">
         <Reveal>

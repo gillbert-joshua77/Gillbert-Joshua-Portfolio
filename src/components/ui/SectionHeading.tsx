@@ -8,9 +8,10 @@ interface SectionHeadingProps {
   title: string;
   label?: string;
   className?: string;
+  id?: string;
 }
 
-export function SectionHeading({ index, title, label, className }: SectionHeadingProps) {
+export function SectionHeading({ index, title, label, className, id }: SectionHeadingProps) {
   return (
     <div className={cn("flex items-center gap-4 sm:gap-6", className)}>
       <span className="font-mono text-xs tracking-[0.3em] text-accent">{index}</span>
@@ -21,7 +22,7 @@ export function SectionHeading({ index, title, label, className }: SectionHeadin
         viewport={{ once: true }}
         transition={{ duration: 1.2, ease: EASE_EXPO }}
       />
-      <h2 className="font-display text-sm font-medium uppercase tracking-[0.25em] text-ink">
+      <h2 id={id} className="font-display text-sm font-medium uppercase tracking-[0.25em] text-ink">
         {title}
       </h2>
       {label && (

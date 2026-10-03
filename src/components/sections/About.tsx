@@ -51,6 +51,10 @@ function Portrait() {
           <img
             ref={imgRef}
             src={site.about.portrait.src}
+            srcSet={site.about.portrait.srcset}
+            sizes={site.about.portrait.sizes}
+            width={site.about.portrait.width}
+            height={site.about.portrait.height}
             alt={site.about.portrait.alt}
             loading="lazy"
             onError={() => setFailed(true)}
@@ -83,8 +87,8 @@ export function About() {
   const rolesInView = useInView(rolesRef, { once: true, margin: "-15%" });
 
   return (
-    <section id="about" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
-      <SectionHeading index="02" title="About" label="The story" />
+    <section id="about" aria-labelledby="about-heading" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="02" title="About" label="The story" id="about-heading" />
 
       {/* Editorial headline */}
       <div className="mt-24 sm:mt-32">

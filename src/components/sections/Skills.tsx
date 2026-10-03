@@ -14,16 +14,16 @@ export function Skills() {
   const inView = useInView(listRef, { once: true, margin: "-10%" });
 
   return (
-    <section id="skills" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
-      <SectionHeading index="04" title="Skills" label="Tech stack" />
+    <section id="skills" aria-labelledby="skills-heading" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="04" title="Skills" label="Tech stack" id="skills-heading" />
 
       <div className="mt-24 sm:mt-32">
         <Reveal>
-          <h2 className="font-display text-[clamp(2.2rem,5.5vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ink">
+          <p className="font-display text-[clamp(2.2rem,5.5vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ink">
             THE STACK OF
             <br />
             <span className="text-stroke-faint">CHOICE.</span>
-          </h2>
+          </p>
         </Reveal>
       </div>
 

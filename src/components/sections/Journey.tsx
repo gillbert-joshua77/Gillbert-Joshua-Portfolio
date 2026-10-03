@@ -23,8 +23,8 @@ export function Journey() {
   const inView = useInView(timelineRef, { once: true, margin: "-10%" });
 
   return (
-    <section id="journey" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
-      <SectionHeading index="06" title="Journey" label="Timeline" />
+    <section id="journey" aria-labelledby="journey-heading" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="06" title="Journey" label="Timeline" id="journey-heading" />
 
       <div className="mt-24 sm:mt-32">
         <Reveal>
@@ -148,11 +148,11 @@ function TimelineContent({ item }: { item: TimelineItem }) {
         {item.event}
       </span>
       {/* Huge year numeral — the editorial anchor */}
-      <p className="mt-3 font-display text-[clamp(2.8rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-stroke-faint">
-        {item.year}
-      </p>
+            <div className="mt-3 font-display text-[clamp(2.8rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.02em] text-ink transition-colors duration-500 group-hover:text-stroke-faint">
+              <time dateTime={item.year}>{item.year}</time>
+            </div>
       <p className="mt-4 max-w-sm font-sans text-sm leading-relaxed text-mist">
-        {item.detail}
+        <time dateTime={item.year}>{item.detail}</time>
       </p>
     </div>
   );
