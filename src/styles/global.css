@@ -119,6 +119,17 @@
   display: inline-block;
 }
 
+/* ── Horizontal carousel rails ──────────────────────────────────────────── */
+@utility rail {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ── Lenis smooth scroll ────────────────────────────────────────────────── */
 html.lenis,
 html.lenis body {
