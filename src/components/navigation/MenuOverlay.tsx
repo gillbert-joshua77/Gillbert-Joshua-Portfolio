@@ -74,17 +74,17 @@ export function MenuOverlay({ open, onClose, currentPath, onNavigate }: MenuOver
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-0 z-40 flex flex-col bg-paper"
-          initial={{ clipPath: "inset(0 0 100% 0)" }}
-          animate={{ clipPath: "inset(0 0 0% 0)" }}
-          exit={{ clipPath: "inset(0 0 100% 0)" }}
-          transition={{ duration: 0.8, ease: EASE_EXPO }}
+          className="fixed inset-0 z-[60] overflow-hidden bg-forest text-[#F9EBD7]"
+          initial={{ clipPath: "circle(0% at calc(100% - 56px) 56px)" }}
+          animate={{ clipPath: "circle(150% at calc(100% - 56px) 56px)" }}
+          exit={{ clipPath: "circle(0% at calc(100% - 56px) 56px)" }}
+          transition={{ duration: 1.1, ease: EASE_EXPO }}
         >
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-[40vh] opacity-50"
             style={{
               background:
-                "radial-gradient(ellipse 60% 55% at 75% 0%, rgba(124,58,237,0.08), transparent 70%)",
+                "radial-gradient(ellipse 60% 55% at 75% 0%, rgba(4,106,56,0.08), transparent 70%)",
             }}
           />
 

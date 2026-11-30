@@ -67,10 +67,10 @@ export function CoreObject({ quality, reducedMotion, mouseRef }: CoreObjectProps
   const cageMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: "#7C3AED",
+        color: "#722F37",
         wireframe: true,
         transparent: true,
-        opacity: 0.18,
+        opacity: 0.22,
         depthWrite: false,
       }),
     [],
@@ -79,10 +79,10 @@ export function CoreObject({ quality, reducedMotion, mouseRef }: CoreObjectProps
   const innerMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#7C3AED",
+        color: "#722F37",
         roughness: 0.25,
         metalness: 0.1,
-        emissive: "#6D28D9",
+        emissive: "#722F37",
         emissiveIntensity: 0.5,
       }),
     [],
@@ -108,7 +108,7 @@ export function CoreObject({ quality, reducedMotion, mouseRef }: CoreObjectProps
     [],
   );
 
-  const satMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#7C3AED" }), []);
+  const satMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#046A38" }), []);
 
   const shadowTex = useMemo(() => (high ? null : createSoftShadowTexture()), [high]);
   const shadowMat = useMemo(

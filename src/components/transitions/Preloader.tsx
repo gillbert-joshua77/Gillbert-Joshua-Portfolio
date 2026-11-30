@@ -67,7 +67,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 55% 45% at 50% 60%, rgba(124,58,237,0.05), transparent 70%)",
+            "radial-gradient(ellipse 55% 45% at 50% 60%, rgba(4,106,56,0.05), transparent 70%)",
         }}
       />
 

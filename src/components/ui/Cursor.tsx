@@ -102,8 +102,8 @@ export function Cursor() {
       {/* Inner dot — moves instantly */}
       <motion.div
         aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-[92] size-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 ${
-          projectMode ? "bg-paper" : "bg-ink"
+        className={`pointer-events-none fixed left-0 top-0 z-[92] size-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 mix-blend-difference ${
+          projectMode ? "bg-[#FFFFFF]" : "bg-[#FFFFFF]"
         }`}
         style={{ x: dotX, y: dotY }}
         animate={{ opacity: visible && !projectMode ? 1 : 0, scale: pressed ? 0.55 : 1 }}
@@ -114,7 +114,7 @@ export function Cursor() {
       <motion.div
         aria-hidden="true"
         className={`pointer-events-none fixed left-0 top-0 z-[91] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border transition-colors duration-300 ${
-          projectMode ? "border-ink bg-ink" : "border-ink/25"
+          projectMode ? "border-ink bg-ink" : "border-accent/70"
         }`}
         style={{
           x:            springRingX,

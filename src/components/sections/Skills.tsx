@@ -55,9 +55,8 @@ export function Skills() {
               {group.items.map((item) => (
                 <li
                   key={item}
-                  className="group/item flex items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.18em] text-mist transition-colors duration-300 hover:text-ink"
+                  className="group/item flex items-center gap-2 rounded-full bg-[rgba(169,184,135,0.35)] px-3 py-1 font-mono text-[0.72rem] uppercase tracking-[0.18em] text-ink transition-colors duration-300 hover:bg-accent hover:text-[#F9EBD7]"
                 >
-                  <span className="size-1 rounded-full bg-accent/40 transition-colors duration-300 group-hover/item:bg-accent" />
                   <span>{item}</span>
                 </li>
               ))}

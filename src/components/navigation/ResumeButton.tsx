@@ -26,9 +26,11 @@ export function ResumeButton({ currentPath, onNavigate, className }: ResumeButto
       }}
       whileTap={{ scale: 0.96 }}
       className={cn(
-        "group relative flex items-center gap-2 overflow-hidden border border-ink px-4 py-2",
-        "font-mono text-[0.65rem] uppercase tracking-[0.25em] text-ink",
-        "transition-colors duration-500 hover:bg-ink hover:text-paper sm:px-5 sm:py-2.5",
+        "group relative flex items-center gap-2 overflow-hidden border border-hairline px-4 py-2",
+        "font-mono text-[0.65rem] uppercase tracking-[0.25em]",
+        "transition-colors duration-500 sm:px-5 sm:py-2.5",
+        "bg-accent text-[#F9EBD7] hover:bg-burgundy hover:text-[#F9EBD7]",
+        "data-[theme=dark]:bg-[#F9EBD7] data-[theme=dark]:text-forest data-[theme=dark]:hover:bg-burgundy data-[theme=dark]:hover:text-[#F9EBD7]",
         className,
       )}
     >

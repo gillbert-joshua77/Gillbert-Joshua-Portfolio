@@ -13,7 +13,7 @@ import { Reveal } from "@/components/ui/Reveal";
 const typeColors: Record<string, string> = {
   education: "bg-accent",
   project: "bg-accent-soft",
-  milestone: "bg-ink",
+  milestone: "bg-burgundy",
   aspiration: "bg-faded",
 };
 
@@ -39,7 +39,7 @@ export function Journey() {
       {/* Timeline */}
       <div ref={timelineRef} className="relative mt-24 sm:mt-36">
         {/* Vertical hairline */}
-        <div className="absolute left-[7px] top-0 h-full w-px bg-hairline sm:left-1/2 sm:-translate-x-px" />
+        <div className="absolute left-[7px] top-0 h-full w-px bg-accent sm:left-1/2 sm:-translate-x-px" />
         {/* Scroll-driven fill — isolated so only this node re-renders on scroll */}
         <TimelineFill timelineRef={timelineRef} />
 

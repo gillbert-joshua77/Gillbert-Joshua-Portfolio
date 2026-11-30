@@ -20,10 +20,24 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const { scrollTo, stop, start } = useSmoothScroll();
   const lastY = useRef(0);
 
   useEffect(() => {
+    const detectTheme = (): void => {
+      const x = window.innerWidth / 2;
+      const y = 40;
+      const el = document.elementFromPoint(x, y);
+      const themed = el?.closest("[data-theme]") as HTMLElement | null;
+      const t = themed?.getAttribute("data-theme");
+      if (t === "dark" || t === "light") {
+        setTheme(t);
+      }
+    };
+
+    detectTheme();
+
     const onScroll = (): void => {
       const y = window.scrollY;
       setScrolled(y > 40);
@@ -33,15 +47,19 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
         setHidden(false);
       }
       lastY.current = y;
+      detectTheme();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", detectTheme);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", detectTheme);
+    };
   }, []);
 
   useEffect(() => {
     if (menuOpen) {
       stop();
-      setHidden(false);
     } else {
       start();
     }
@@ -66,18 +84,24 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
     scrollTo(0);
   };
 
+  // The menu always keeps the navbar visible; no need to mirror that into state.
+  const isHidden = menuOpen ? false : hidden;
+
   return (
     <>
       <motion.header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500",
+          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,color,backdrop-filter] duration-300",
           scrolled && !menuOpen
-            ? "border-b border-hairline bg-paper/80 backdrop-blur-md"
-            : "border-b border-transparent",
+            ? theme === "dark"
+              ? "border-b border-[rgba(249,235,215,0.15)] bg-forest/80 backdrop-blur-md text-[#F9EBD7]"
+              : "border-b border-hairline bg-paper/90 backdrop-blur-md text-ink"
+            : "border-b border-transparent bg-transparent",
+          theme === "dark" && "text-[#F9EBD7]",
         )}
         initial={{ y: -80, opacity: 0 }}
         animate={{
-          y: visible && !hidden ? 0 : -96,
+          y: visible && !isHidden ? 0 : -96,
           opacity: visible ? 1 : 0,
         }}
         transition={{ duration: 0.7, ease: EASE_EXPO }}
@@ -93,7 +117,7 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
               handleLogo();
             }}
           >
-            <span className="font-display text-lg font-semibold tracking-tight text-ink">
+            <span className="font-display text-lg font-semibold tracking-tight transition-colors duration-300">
               {site.monogram}
               <span className="text-accent">.</span>
             </span>
@@ -109,7 +133,10 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
                   e.preventDefault();
                   goSection(item.id);
                 }}
-                className="group relative font-mono text-[0.65rem] uppercase tracking-[0.28em] text-mist transition-colors duration-300 hover:text-ink"
+                className={cn(
+                  "group relative font-mono text-[0.65rem] uppercase tracking-[0.28em] transition-colors duration-300",
+                  theme === "dark" ? "text-[rgba(249,235,215,0.8)] hover:text-accent-soft" : "text-mist hover:text-accent",
+                )}
               >
                 {item.label}
                 <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
@@ -117,7 +144,7 @@ export function Navbar({ visible, currentPath, onNavigate }: NavbarProps) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-5 sm:gap-7">
+          <div className="flex items-center gap-5 sm:gap-7" data-theme={theme}>
             <ResumeButton currentPath={currentPath} onNavigate={onNavigate} />
             <button
               type="button"

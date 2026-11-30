@@ -35,7 +35,7 @@ type Project = (typeof site.projects)[number];
 const VIZ_PROJECT_ID = "01";
 
 const GRADIENT_FALLBACK =
-  "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(124,58,237,0.07), rgba(167,139,250,0.04), transparent 80%)";
+  "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(4,106,56,0.07), rgba(169,184,135,0.04), transparent 80%)";
 
 const PIN_SPRING = { stiffness: 120, damping: 30, mass: 0.4 } as const;
 
@@ -85,7 +85,7 @@ function IntroPanel({ rail = false }: { rail?: boolean }) {
       <SectionHeading index="05" title="Projects" label="Selected work" id="projects-heading" />
 
       <Reveal>
-        <h2 className="mt-14 font-display text-[clamp(2.4rem,5vw,5.25rem)] font-semibold leading-[0.95] tracking-[-0.02em] text-ink">
+        <h2 className="mt-14 font-display text-[clamp(2.4rem,5vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.01em] text-ink">
           SELECTED
           <br />
           <span className="text-stroke-faint">WORK.</span>
@@ -93,8 +93,8 @@ function IntroPanel({ rail = false }: { rail?: boolean }) {
       </Reveal>
 
       <Reveal delay={0.12}>
-        <p className="mt-8 flex items-center gap-3 font-mono text-[0.6rem] uppercase tracking-[0.3em] text-faded">
-          <span className="h-px w-8 bg-faded" aria-hidden="true" />
+        <p className="mt-8 flex items-center gap-3 font-mono text-[0.6rem] uppercase tracking-[0.3em] text-mist">
+          <span className="h-px w-8 bg-mist" aria-hidden="true" />
           {rail ? "Swipe / drag to browse" : "Scroll to browse"}
         </p>
       </Reveal>
@@ -126,7 +126,7 @@ function ProjectSlide({ project, index, reducedMotion }: SlideProps) {
                 <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-accent">
                   {project.id} / PROJECT
                 </span>
-                <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-faded">
+                <span className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-accent">
                   {project.year}
                 </span>
                 <span className="rounded-full border border-accent/35 px-3 py-1 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-accent">
@@ -134,7 +134,7 @@ function ProjectSlide({ project, index, reducedMotion }: SlideProps) {
                 </span>
               </div>
 
-              <h3 className="mt-6 font-display text-[clamp(2rem,3.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.02em] text-ink transition-transform duration-500 group-hover:translate-x-1">
+              <h3 className="mt-6 font-display text-[clamp(2rem,3.6vw,4.25rem)] font-semibold leading-[0.98] tracking-[-0.01em] text-ink transition-transform duration-500 group-hover:translate-x-1">
                 {project.title}
               </h3>
 
@@ -144,7 +144,7 @@ function ProjectSlide({ project, index, reducedMotion }: SlideProps) {
             </div>
 
             <div className="mt-8">
-              <p className="font-mono text-[0.6rem] uppercase leading-loose tracking-[0.22em] text-faded">
+              <p className="font-mono text-[0.6rem] uppercase leading-loose tracking-[0.22em] text-mist">
                 {project.tech.join(" · ")}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -189,10 +189,10 @@ function ProjectSlide({ project, index, reducedMotion }: SlideProps) {
 
               {hasViz && (
                 <>
-                  <span className="pointer-events-none absolute bottom-4 left-4 font-mono text-[0.55rem] uppercase tracking-[0.28em] text-faded">
+                  <span className="pointer-events-none absolute bottom-4 left-4 font-mono text-[0.55rem] uppercase tracking-[0.28em] text-mist">
                     Knowledge graph · interactive
                   </span>
-                  <span className="pointer-events-none absolute right-4 top-4 font-mono text-[0.55rem] uppercase tracking-[0.28em] text-faded">
+                  <span className="pointer-events-none absolute right-4 top-4 font-mono text-[0.55rem] uppercase tracking-[0.28em] text-mist">
                     uni-guide-ai.vercel.app
                   </span>
                 </>
@@ -221,7 +221,7 @@ function StaticPoster({ project }: { project: Project }) {
         aria-hidden="true"
       />
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="select-none font-display text-[clamp(4rem,9vw,9.5rem)] font-semibold leading-none tracking-[-0.02em] text-stroke-faint">
+        <span className="select-none font-display text-[clamp(4rem,9vw,9.5rem)] font-semibold leading-none tracking-[-0.01em] text-stroke-faint">
           {project.id}
         </span>
       </div>
@@ -235,7 +235,7 @@ function StaticPoster({ project }: { project: Project }) {
         {project.tech.map((t) => (
           <span
             key={t}
-            className="rounded-full border border-hairline bg-paper/70 px-3 py-1 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-mist backdrop-blur"
+            className="rounded-full bg-[rgba(169,184,135,0.35)] px-3 py-1 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink backdrop-blur"
           >
             {t}
           </span>
@@ -255,7 +255,7 @@ function OutroCard() {
       target="_blank"
       rel="noreferrer noopener"
       data-hover
-      className="group flex w-[84vw] shrink-0 snap-start flex-col items-center justify-center gap-5 p-10 text-center transition-colors duration-500 hover:border-accent/50 sm:w-[46vw] lg:h-[74vh] lg:w-[20vw] lg:border lg:border-dashed lg:border-hairline"
+      className="group flex w-[84vw] shrink-0 snap-start flex-col items-center justify-center gap-5 p-10 text-center transition-colors duration-500 hover:border-burgundy/50 sm:w-[46vw] lg:h-[74vh] lg:w-[20vw] lg:border lg:border-dashed lg:border-hairline"
     >
       <span className="flex size-14 items-center justify-center rounded-full border border-hairline text-xl text-ink transition-all duration-500 group-hover:scale-110 group-hover:border-accent group-hover:text-accent">
         <ArrowUpRight className="size-5" strokeWidth={1.5} />
