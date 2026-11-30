@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated OG font cache, scratch files, and local reference material
+media/fonts/
+Demo Portfolio/
+*.tmp

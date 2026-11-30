@@ -33,7 +33,7 @@ const PAPER = "#EDE8E0";
 const INK = "#0D0D0D";
 const MIST = "#5C5C5C";
 const FADED = "#8E8E8E";
-const ACCENT = "#7C3AED";
+const ACCENT = "#046A38";
 
 /* ── Fonts ────────────────────────────────────────────────────────────────── */
 

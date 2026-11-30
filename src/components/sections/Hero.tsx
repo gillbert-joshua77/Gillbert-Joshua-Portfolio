@@ -76,7 +76,7 @@ export function Hero({ active }: HeroProps) {
         className="pointer-events-none absolute inset-0 z-0 opacity-60"
         style={{
           background:
-            "linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 35%, transparent 70%), radial-gradient(circle at 20% 80%, rgba(124,58,237,0.03) 0%, transparent 60%)",
+            "linear-gradient(135deg, rgba(249,235,215,0.45) 0%, rgba(249,235,215,0.15) 35%, transparent 70%), radial-gradient(circle at 20% 80%, rgba(4,106,56,0.03) 0%, transparent 60%)",
         }}
         aria-hidden="true"
       />
@@ -100,11 +100,15 @@ export function Hero({ active }: HeroProps) {
             width={heroPortrait.width}
             height={heroPortrait.height}
             alt=""
-            className="h-full w-full object-cover object-[72%_center] lg:object-contain lg:object-right-bottom"
+            className="h-full w-full object-cover object-[72%_center] lg:object-contain lg:object-right-bottom sepia-[0.08] saturate-[0.95]"
           />
           {/* Subtle gradient feather for seamless blend on left edge */}
           <div
             className="absolute inset-y-0 left-0 hidden w-32 bg-gradient-to-r from-paper to-transparent lg:block"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(249,235,215,0.12)_0%,transparent_40%)]"
             aria-hidden="true"
           />
           {/* Mobile legibility overlay */}
@@ -163,13 +167,13 @@ export function Hero({ active }: HeroProps) {
           {/* Name with wide letter spacing */}
           <h1
             aria-label={`${site.firstName} ${site.lastName}`}
-            className="font-sans font-normal text-ink tracking-[0.36em] sm:tracking-[0.42em] leading-[1.35] relative"
+            className="font-display font-normal text-ink tracking-[0.18em] sm:tracking-[0.24em] leading-[1.35] relative"
           >
             <span className="sr-only">{site.firstName} {site.lastName}</span>
-            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] not-sr-only" aria-hidden="true">
+            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] font-display not-sr-only" aria-hidden="true">
               <SplitText text="G I L L B E R T" active={active} delay={0.15} />
             </span>
-            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] mt-2 sm:mt-3 not-sr-only" aria-hidden="true">
+            <span className="block text-[clamp(1.85rem,4.8vw,3.6rem)] font-display mt-2 sm:mt-3 not-sr-only" aria-hidden="true">
               <SplitText text="J O S H U A   M   J" active={active} delay={0.35} />
             </span>
           </h1>
@@ -194,7 +198,7 @@ export function Hero({ active }: HeroProps) {
             transition={{ duration: 0.9, delay: 0.75, ease: EASE_EXPO }}
           >
             <p className="text-ink/90 font-medium">AI DEVELOPER</p>
-            <p className="text-mist">BUILDING INTELLIGENT SYSTEMS</p>
+            <p className="text-mist"><em className="font-display not-italic text-accent">BUILDING</em> INTELLIGENT SYSTEMS</p>
           </motion.div>
         </div>
 
@@ -206,7 +210,7 @@ export function Hero({ active }: HeroProps) {
           transition={{ duration: 1, delay: 0.9, ease: EASE_EXPO }}
         >
           {/* Bottom left location metadata (exact from Home-page.png) */}
-          <div className="space-y-1 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-faded">
+          <div className="space-y-1 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-mist">
             <p>DINDIGUL, TAMIL NADU, INDIA</p>
             <p>10.3626° N, 77.9750° E</p>
           </div>

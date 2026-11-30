@@ -11,12 +11,12 @@ export function Identity() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="identity" aria-labelledby="identity-heading" className="relative px-6 py-40 sm:px-10 sm:py-48 lg:px-16 lg:py-56">
-      <SectionHeading index="03" title="Identity" label="Who I am" id="identity-heading" />
+    <section id="identity" data-theme="dark" aria-labelledby="identity-heading" className="relative bg-forest px-6 py-40 text-[#F9EBD7] sm:px-10 sm:py-48 lg:px-16 lg:py-56">
+      <SectionHeading index="03" title="Identity" label="Who I am" id="identity-heading" className="text-[#F9EBD7]" />
 
       <div className="mt-24 sm:mt-32">
         <Reveal>
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-mist">
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-[rgba(249,235,215,0.7)]">
             I operate as
           </p>
         </Reveal>
@@ -38,8 +38,8 @@ export function Identity() {
                 <span
                   className={
                     active === i
-                      ? "block font-display text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink transition-colors duration-500"
-                      : "block font-display text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-stroke-faint transition-all duration-500 group-hover:text-ink group-hover:text-stroke-ink group-focus-visible:text-ink"
+                      ? "block font-display text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.98] tracking-[-0.01em] text-[#F9EBD7] transition-colors duration-500"
+                      : "block font-display text-[clamp(3.2rem,11.5vw,10.5rem)] font-semibold leading-[0.98] tracking-[-0.01em] text-transparent transition-all duration-500 [--tw-text-stroke-width:1px] [-webkit-text-stroke-width:1px] [--tw-text-stroke-color:rgba(249,235,215,0.28)] [-webkit-text-stroke-color:rgba(249,235,215,0.28)] group-hover:text-[#F9EBD7] group-hover:[--tw-text-stroke-color:transparent] group-focus-visible:text-[#F9EBD7] group-focus-visible:[--tw-text-stroke-color:transparent]"
                   }
                 >
                   {identity.word}
@@ -58,7 +58,7 @@ export function Identity() {
                 />
 
                 {/* Row meta */}
-                <span className="absolute right-1 top-3 font-mono text-[0.65rem] tracking-[0.3em] text-faded">
+                <span className="absolute right-1 top-3 font-mono text-[0.65rem] tracking-[0.3em] text-[rgba(249,235,215,0.6)]">
                   0{i + 1}
                 </span>
               </button>
@@ -67,7 +67,7 @@ export function Identity() {
         </div>
 
         {/* Description panel — elegant editorial panel */}
-        <div className="relative mt-16 min-h-[100px] border border-hairline bg-surface/70 p-6 sm:p-8 backdrop-blur-sm sm:min-h-[96px]" aria-live="polite">
+        <div className="relative mt-16 min-h-[100px] border border-[rgba(249,235,215,0.15)] bg-[rgba(249,235,215,0.06)] p-6 sm:p-8 backdrop-blur-sm sm:min-h-[96px]" aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -84,7 +84,7 @@ export function Identity() {
                 </span>
                 <p
                   id={`identity-desc-${active}`}
-                  className="max-w-2xl font-sans text-base leading-relaxed text-mist sm:text-lg"
+                  className="max-w-2xl font-sans text-base leading-relaxed text-[rgba(249,235,215,0.7)] sm:text-lg"
                 >
                   {site.identities[active].description}
                 </p>
@@ -96,9 +96,9 @@ export function Identity() {
 
       {/* Decorative divider */}
       <div className="mt-32 flex items-center gap-4" aria-hidden="true">
-        <span className="h-px flex-1 bg-hairline" />
+        <span className="h-px flex-1 bg-[rgba(249,235,215,0.15)]" />
         <span className="size-1 rounded-full bg-accent" />
-        <span className="h-px flex-1 bg-hairline" />
+        <span className="h-px flex-1 bg-[rgba(249,235,215,0.15)]" />
       </div>
     </section>
   );

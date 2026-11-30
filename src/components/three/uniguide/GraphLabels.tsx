@@ -25,10 +25,10 @@ export function GraphLabels() {
           : connected
             ? "text-ink/80"
             : dimmed
-              ? "text-faded/40"
+              ? "text-mist/50"
               : isCore
                 ? "text-mist"
-                : "text-faded";
+                : "text-mist/50";
 
         return (
           <Html

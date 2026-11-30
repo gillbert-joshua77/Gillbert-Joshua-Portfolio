@@ -64,7 +64,7 @@ function Portrait() {
           <div className="flex size-full flex-col items-center justify-center gap-4">
             {/* Thin inner frame — placeholder until the portrait is added */}
             <div className="pointer-events-none absolute inset-4 border border-hairline-soft" aria-hidden="true" />
-            <span className="font-mono text-[0.6rem] uppercase tracking-[0.35em] text-faded">
+            <span className="font-mono text-[0.6rem] uppercase tracking-[0.35em] text-mist">
               Portrait
             </span>
             <span className="font-display text-sm font-medium uppercase tracking-[0.2em] text-mist">
@@ -73,7 +73,7 @@ function Portrait() {
           </div>
         )}
       </div>
-      <figcaption className="mt-3 flex items-center justify-between font-mono text-[0.6rem] uppercase tracking-[0.28em] text-faded">
+       <figcaption className="mt-3 flex items-center justify-between font-mono text-[0.6rem] uppercase tracking-[0.28em] text-mist">
         <span>{site.about.portrait.caption}</span>
         <span aria-hidden="true">01</span>
       </figcaption>
@@ -127,7 +127,7 @@ export function About() {
                   key={term}
                   className="flex items-baseline justify-between gap-6 border-b border-hairline py-4"
                 >
-                  <dt className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-faded">
+                   <dt className="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-mist">
                     {term}
                   </dt>
                   <dd className="text-right font-sans text-sm text-ink">{value}</dd>
@@ -157,7 +157,7 @@ export function About() {
             <motion.div
               key={role.label}
               className={cn(
-                "group relative bg-paper px-6 py-12 transition-colors duration-500 hover:bg-surface sm:px-8 sm:py-16",
+                "group relative border border-hairline bg-paper px-6 py-12 transition-colors duration-500 hover:bg-surface sm:px-8 sm:py-16",
               )}
               initial={reducedMotion ? {} : { opacity: 0, y: 32 }}
               animate={

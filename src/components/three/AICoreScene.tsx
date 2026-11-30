@@ -53,7 +53,7 @@ function StudioDust({ count, reducedMotion }: { count: number; reducedMotion: bo
         uTime:   { value: 0 },
         uSize:   { value: 1.15 },
         uColorA: { value: new THREE.Color("#b3aec2") },
-        uColorB: { value: new THREE.Color("#7c3aed") },
+        uColorB: { value: new THREE.Color("#722F37") },
       },
       transparent: true,
       blending:    THREE.NormalBlending,

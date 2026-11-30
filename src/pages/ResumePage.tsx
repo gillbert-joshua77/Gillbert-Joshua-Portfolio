@@ -61,7 +61,7 @@ export function ResumePage({ onNavigate }: ResumePageProps) {
           <p className="font-mono text-[0.65rem] uppercase tracking-[0.28em] text-mist">
             {site.role}
           </p>
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.28em] text-faded">
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.28em] text-mist">
             {site.resume.updatedLabel}
           </p>
         </motion.div>

@@ -14,12 +14,12 @@ interface HomePageProps {
 export function HomePage({ heroActive }: HomePageProps) {
   return (
     <>
-      <Hero active={heroActive} />
-      <About />
+      <div data-theme="light"><Hero active={heroActive} /></div>
+      <div data-theme="light"><About /></div>
+      <div data-theme="light"><Skills /></div>
+      <div data-theme="light"><Projects /></div>
+      <div data-theme="light"><Journey /></div>
       <Identity />
-      <Skills />
-      <Projects />
-      <Journey />
       <Contact />
       <Footer />
     </>

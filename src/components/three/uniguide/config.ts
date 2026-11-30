@@ -5,9 +5,9 @@ export const PALETTE = {
   ink: new THREE.Color("#0D0D0D"),
   charcoal: new THREE.Color("#262626"),
   charcoalHover: new THREE.Color("#3A2A55"),
-  violet: new THREE.Color("#7C3AED"),
-  violetDeep: new THREE.Color("#2E1650"),
-  violetGlow: new THREE.Color("#8B5CF6"),
+    violet: new THREE.Color("#046A38"),
+  violetDeep: new THREE.Color("#722F37"),
+  violetGlow: new THREE.Color("#A9B887"),
   grayParticle: new THREE.Color("#6B6B6B"),
 } as const;
 
